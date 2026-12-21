@@ -13,6 +13,7 @@ WINDOW_M = 200.0
 MIN_RUN_M = 300.0
 MIN_CLASS_GAP = 2
 MIN_PIECE_M = 100.0
+EDGE_N = 10  # samples (100 m) either side when locating a step edge
 
 
 def _sample_classes(weights):
@@ -73,6 +74,24 @@ def _simplify(runs):
     return runs
 
 
+def _refine(weights, k):
+    """Move boundary k (between samples k-1 and k) to the sharpest step edge.
+
+    The smoothed classes ramp over a whole window and class thresholds are
+    asymmetric, so the ramp midpoint can sit tens of metres off the true
+    change. Look within half a window for the position where the mean weight
+    over the next EDGE_N samples differs most from the previous EDGE_N.
+    """
+    n = len(weights)
+    reach = int(WINDOW_M / STEP_M / 2)
+    best, best_j = -1.0, k
+    for j in range(max(EDGE_N, k - reach), min(n - EDGE_N, k + reach) + 1):
+        step = abs(sum(weights[j:j + EDGE_N]) - sum(weights[j - EDGE_N:j]))
+        if step > best + 1e-9 or (abs(step - best) <= 1e-9 and abs(j - k) < abs(best_j - k)):
+            best, best_j = step, j
+    return best_j
+
+
 def cut_indices(xy):
     """Node indices (1..len(xy)-2) at which to cut the way; [] keeps it whole."""
     if len(xy) < 3:
@@ -94,7 +113,8 @@ def cut_indices(xy):
     for run in runs[:-1]:
         k += run[1]
         # boundary lies midway between the last sample of this run and the next
-        boundary = (positions[k - 1] + positions[k]) / 2
+        j = _refine(weights, k)
+        boundary = (positions[j - 1] + positions[j]) / 2
         idx = min(range(1, len(xy) - 1), key=lambda n: abs(cum[n] - boundary))
         if idx not in cuts:
             cuts.append(idx)

@@ -53,9 +53,9 @@ def test_short_way_returns_zero_density():
 def test_classify_bounds():
     assert classify(0.24) == 0
     assert classify(0.25) == 1
-    assert classify(0.45) == 2
-    assert classify(0.68) == 3
-    assert classify(0.80) == 4
+    assert classify(0.50) == 2
+    assert classify(0.66) == 3
+    assert classify(0.82) == 4
 
 
 def test_to_xy_scales_by_latitude():

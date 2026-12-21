@@ -39,7 +39,7 @@ def test_straight_then_hairpins_one_cut():
     xy = build([(600, None)] + SBENDS * 8)
     cuts = cut_indices(xy)
     assert len(cuts) == 1
-    assert abs(pos_of(xy, cuts[0]) - 600) <= 100
+    assert abs(pos_of(xy, cuts[0]) - 600) <= 50
 
 
 def test_short_bend_not_split():

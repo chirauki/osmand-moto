@@ -4,7 +4,7 @@ Calibrated against OsmAnd's own extracts (`andorra_europe`, `spain_catalunya_eur
 downloaded 2026-12-21). Final values, in `osmand_curvature/score.py`:
 
     WEIGHTS    = ((30, 3.0), (60, 2.2), (100, 1.4), (175, 0.3))   # radius bound m -> weight
-    THRESHOLDS = (0.25, 0.45, 0.68, 0.80)                         # lower bounds of classes 1..4
+    THRESHOLDS = (0.25, 0.50, 0.66, 0.82)                         # lower bounds of classes 1..4
 
 The radius weights had to change (previously `2.0, 1.6, 1.3, 1.0` and thresholds
 `0.10, 0.25, 0.45, 0.70`). With the original weights no threshold set met all the
@@ -19,16 +19,16 @@ done on the full pipeline (split included), not on unsplit densities.
 
 | Check | Required | Measured |
 |---|---|---|
-| Catalunya tertiary+unclassified (18 478 km), class 3+4 share | 10-20 % | 19.0 % (4.4 + 14.7) |
-| same, class 0 share | >= 40 % | 57.8 % |
-| Andorra CS-600 (8.2 km), class 4 | >= 80 % | 81.1 % |
+| Catalunya tertiary+unclassified (18 478 km), class 3+4 share | 10-20 % | 19.3 % (5.8 + 13.5) |
+| same, class 0 share | >= 40 % | 57.9 % |
+| Andorra CS-600 (8.2 km), class 4 | >= 80 % | 81.6 % |
 | Andorra CG-1 (21.6 km), class 0 | >= 90 % | 99.0 % |
 | Andorra CG-2a (3.8 km), class 0 | >= 90 % | 100.0 % |
-| Andorra CS-340 (9.8 km), class >= 3 | mostly (> 50 %) | 54.2 % (10.2 + 44.0) |
+| Andorra CS-340 (9.8 km), class >= 3 | mostly (> 50 %) | 52.0 % (17.1 + 34.9) |
 | Catalunya C-15 (54.0 km), class 0 | >= 90 % | 100.0 % |
 | Catalunya C-16 (49.2 km), class 0 | >= 90 % | 99.5 % |
 
-Margins on CS-600 (81 %), CS-340 (54 %) and the 3+4 share (19 %) are thin; they are
+Margins on CS-600 (82 %), CS-340 (52 %) and the 3+4 share (19.3 %) are thin; they are
 single roads or a band edge, so a future change to the splitter or the weights
 should re-run this table. Ref values with spaces ("CS 600") are normalised to
 "CS-600" when reading the `--report-refs` output; ref lists are split on `;`.
@@ -39,27 +39,39 @@ should re-run this table. Ref values with spaces ("CS 600") are normalised to
 |---|---|---|---|---|---|---|
 | motorway | 2904 | 100.0 | 0.0 | 0.0 | 0.0 | 0.0 |
 | trunk | 815 | 99.7 | 0.1 | 0.0 | 0.0 | 0.2 |
-| primary | 2817 | 91.8 | 3.1 | 2.1 | 0.8 | 2.1 |
-| secondary | 2877 | 83.6 | 5.5 | 3.4 | 1.7 | 5.8 |
-| tertiary | 7852 | 64.5 | 10.6 | 7.5 | 3.7 | 13.7 |
-| unclassified | 10625 | 52.9 | 16.0 | 10.9 | 4.9 | 15.4 |
-| residential | 20656 | 73.0 | 8.8 | 7.0 | 3.0 | 8.2 |
-| living_street | 1513 | 77.7 | 5.6 | 5.8 | 2.3 | 8.6 |
-| service | 6853 | 55.3 | 8.7 | 10.2 | 5.0 | 20.8 |
-| track | 99990 | 27.5 | 15.0 | 14.8 | 8.1 | 34.6 |
-| motorway_link | 878 | 82.4 | 5.0 | 4.1 | 1.7 | 6.7 |
-| trunk_link | 332 | 79.0 | 7.3 | 4.6 | 1.6 | 7.6 |
-| primary_link | 295 | 87.3 | 4.2 | 3.6 | 1.3 | 3.6 |
-| secondary_link | 134 | 87.9 | 3.9 | 2.5 | 1.9 | 3.8 |
-| tertiary_link | 182 | 88.5 | 3.9 | 3.3 | 0.8 | 3.6 |
+| primary | 2817 | 91.8 | 4.1 | 1.1 | 0.9 | 2.1 |
+| secondary | 2877 | 83.5 | 6.5 | 2.3 | 2.5 | 5.1 |
+| tertiary | 7852 | 64.5 | 13.3 | 4.6 | 4.9 | 12.7 |
+| unclassified | 10625 | 53.0 | 19.8 | 6.7 | 6.4 | 14.1 |
+| residential | 20656 | 73.0 | 10.6 | 4.7 | 3.9 | 7.8 |
+| living_street | 1513 | 77.6 | 6.9 | 4.0 | 3.2 | 8.3 |
+| service | 6853 | 55.4 | 11.1 | 6.8 | 6.7 | 20.0 |
+| track | 99990 | 27.6 | 19.2 | 9.8 | 10.7 | 32.7 |
+| motorway_link | 878 | 82.5 | 6.1 | 2.7 | 2.4 | 6.3 |
+| trunk_link | 332 | 79.0 | 8.4 | 3.3 | 2.0 | 7.3 |
+| primary_link | 295 | 87.3 | 4.9 | 2.5 | 1.9 | 3.4 |
+| secondary_link | 134 | 87.9 | 4.4 | 1.9 | 2.2 | 3.6 |
+| tertiary_link | 182 | 88.5 | 4.6 | 2.3 | 1.2 | 3.4 |
 
 Class 4 is over-represented relative to class 3 (the splitter produces mostly clean
 tight/not-tight stretches). Tracks are mostly curvy, as expected.
 
-## Runtime (Catalunya, 305 MB pbf, 642 400 roads, 19 306 split ways, 31 409 new ways)
+## Runtime (Catalunya, 305 MB pbf, 642 400 roads, 18 319 split ways, 28 903 new ways)
 
-prepass 1.1 s, scoring 114.5 s, merge 12.0 s; about 2 min 8 s wall clock on the
+prepass 1.0 s, scoring 106.7 s, merge 10.9 s; about 1 min 59 s wall clock on the
 development Mac. Andorra: under 1 s.
+
+## Cut placement
+
+Boundaries between classes are placed at the sharpest step edge of the bend weights
+(`split._refine`, 100 m means either side, searched within half a window of the
+smoothed-class boundary) instead of the midpoint of the smoothed ramp. With the
+calibrated asymmetric thresholds the ramp midpoint landed 65 m early on a
+600 m straight followed by hairpins (test_split.py requires <= 50 m); the refined cut
+lands at 585 m, an offset of 15 m (measured with `test_straight_then_hairpins_one_cut`
+geometry; 900 m straight: 885 m). The thresholds were re-tuned after this change
+because the splitter shares them (class 4 on CS-600 fell to 78.6 % with the old
+`0.25, 0.45, 0.68, 0.80`).
 
 ## Iterations
 
@@ -70,9 +82,11 @@ development Mac. Andorra: under 1 s.
 3. Weights `2.5/2.0/1.2/0.6`, `3.0/2.0/1.0/0.4`: unsplit densities looked feasible, but
    the splitter (which reuses the thresholds) then pushed 3+4 to 22-27 % or cut
    CS-600 into class 2 parts.
-4. Weights `3.0/2.2/1.4/0.3`, searched on the full pipeline: `(0.25, 0.45, 0.68, 0.80)`
-   met every row (alternatives such as `(0.25, 0.45, 0.66, 0.85)` gave 19.7 % and
-   `(0.25, 0.45, 0.70, 0.85)` failed CS-600 with 75 %).
+4. Weights `3.0/2.2/1.4/0.3` with the midpoint splitter, searched on the full pipeline:
+   `(0.25, 0.45, 0.68, 0.80)` met every row, but needed a 65 m cut tolerance (see above).
+5. Same weights with the step-edge splitter: the previous thresholds gave CS-600
+   class 4 = 78.6 %; the grid search on Andorra and a Catalunya re-run settled on
+   `(0.25, 0.50, 0.66, 0.82)`, which meets every row.
 
 ## Reproduce
 

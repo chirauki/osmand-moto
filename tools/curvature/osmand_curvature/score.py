@@ -12,7 +12,7 @@ ARM = 3        # radius from points ARM samples apart (30 m)
 # radius upper bound (m) -> weight; tighter bends weigh more
 WEIGHTS = ((30, 3.0), (60, 2.2), (100, 1.4), (175, 0.3))
 # density lower bounds for classes 1..4
-THRESHOLDS = (0.25, 0.45, 0.68, 0.80)
+THRESHOLDS = (0.25, 0.50, 0.66, 0.82)
 
 _KY = 110540.0
 _KX_EQUATOR = 111320.0
