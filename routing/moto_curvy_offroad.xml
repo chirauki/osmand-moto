@@ -222,7 +222,8 @@
 	  Avoids motorway and trunk (autopistas / autovías) but treats primary (nacionales),
 	  secondary and tertiary roads alike, without chasing curves. Motorways are not
 	  forbidden: with priority 0.4 they are only used when there is no sensible
-	  alternative (effective speed ~ 120 * 0.4 = 48 km/h, below a primary road).
+	  alternative (effective speed = min(120, maxSpeed 90) * 0.4 = 36 km/h, well below
+	  a primary road at 80).
 	-->
 	<routingProfile name="moto_touring" baseProfile="car" restrictionsAware="true"
 		minSpeed="15.0" defaultSpeed="50.0" maxSpeed="90.0"
