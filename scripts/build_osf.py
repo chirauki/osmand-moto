@@ -108,6 +108,11 @@ def build(version: str, out: Path) -> None:
             "iconName": p["icon"],
             "iconColor": p["color"],
             "routingProfile": f"{routing_name}/{p['router']}",
+            # Must be "default". Without it the profile inherits its parent's
+            # derived profile ("motorcycle"), and OsmAnd then builds the router
+            # by that name; our routing file has no such router, so OsmAnd iOS
+            # dereferences a null router and crashes on every start.
+            "derivedProfile": "default",
             "routeService": "OSMAND",
             "order": order,
         })
