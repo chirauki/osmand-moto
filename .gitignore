@@ -9,6 +9,7 @@ build/
 data/
 *.osm.pbf
 *.osm
+!tools/curvature/tests/fixtures/*.osm
 *.osm.bz2
 
 # Local tooling
