@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  DMD2 Topo para OsmAnd (modo claro + oscuro)
+  Estilo hijo de "default": solo sobrescribe fondo, áreas, carreteras,
+  pistas, senderos y caminos de herradura para imitar la leyenda topo de DMD2.
+  El modo claro/oscuro sigue el ajuste día/noche de OsmAnd.
+
+  Leyenda (según DMD2):
+    tracktype=grade1 (o surface compacted/gravel/fine_gravel/pebblestone) -> verde claro
+    tracktype=grade2                                                      -> verde
+    tracktype=grade3                                                      -> amarillo
+    tracktype=grade4                                                      -> naranja
+    tracktype=grade5 (o surface rock/soil/mud/sand/grass)            -> rojo
+    track sin grado                         -> turquesa (día) / marrón (noche)
+    highway=path                            -> turquesa (día) / azul claro (noche)
+    highway=bridleway                       -> morado (día) / rosa (noche)
+  Colores de noche = variante oscura de la doc DMD2. Trazos: blancos de día, claros translúcidos de noche.
+
+  Instalación: copiar a Android/data/net.osmand.plus/files/rendering/
+  (o net.osmand en la versión gratuita) y elegir "DMD2 Topo" en
+  Configurar mapa > Estilo de mapa. Modo de mapa: Día, Noche o Automático.
+-->
+<renderingStyle name="DMD2 Topo" depends="default" defaultColor="#f1f1ee" version="1">
+
+  <!-- ===== Colores modo claro (d_) ===== -->
+  <renderingConstant name="d_bg"        value="#f1f1ee"/>
+  <renderingConstant name="d_forest"    value="#d8ecd0"/>
+  <renderingConstant name="d_scrub"     value="#e3efd9"/>
+  <renderingConstant name="d_water"     value="#a9c9f2"/>
+  <renderingConstant name="d_casing"    value="#8f8f8f"/>
+  <renderingConstant name="d_dash"      value="#ffffff"/>
+  <renderingConstant name="d_motorway"  value="#d97f00"/>
+  <renderingConstant name="d_primary"   value="#ffcf33"/>
+  <renderingConstant name="d_mainRoad"  value="#9a9a9a"/>
+  <renderingConstant name="d_minorRoad" value="#ffffff"/>
+  <renderingConstant name="d_g1"        value="#5fd84a"/>
+  <renderingConstant name="d_g2"        value="#239b2a"/>
+  <renderingConstant name="d_g3"        value="#e8b20c"/>
+  <renderingConstant name="d_g4"        value="#ee7d1a"/>
+  <renderingConstant name="d_g5"        value="#e2341f"/>
+  <renderingConstant name="d_ungraded"  value="#1d7f86"/>
+  <renderingConstant name="d_path"      value="#2aa6b0"/>
+  <renderingConstant name="d_bridle"    value="#b04fd0"/>
+
+  <!-- ===== Colores modo oscuro (n_) ===== -->
+  <renderingConstant name="n_bg"        value="#16302f"/>
+  <renderingConstant name="n_forest"    value="#2f3d22"/>
+  <renderingConstant name="n_scrub"     value="#22382c"/>
+  <renderingConstant name="n_water"     value="#14263a"/>
+  <renderingConstant name="n_casing"    value="#0b1a1b"/>
+  <renderingConstant name="n_dash"      value="#59ffffff"/>
+  <renderingConstant name="n_motorway"  value="#6b4a12"/>
+  <renderingConstant name="n_primary"   value="#6b4a12"/>
+  <renderingConstant name="n_mainRoad"  value="#3f4a4c"/>
+  <renderingConstant name="n_minorRoad" value="#2b3a3c"/>
+  <renderingConstant name="n_g1"        value="#4fd43c"/>
+  <renderingConstant name="n_g2"        value="#22932b"/>
+  <renderingConstant name="n_g3"        value="#d4a514"/>
+  <renderingConstant name="n_g4"        value="#d8691c"/>
+  <renderingConstant name="n_g5"        value="#b82a20"/>
+  <renderingConstant name="n_ungraded"  value="#8a5a2a"/>
+  <renderingConstant name="n_path"      value="#7cc8f2"/>
+  <renderingConstant name="n_bridle"    value="#e478c8"/>
+
+  <!-- ===== Fondo ===== -->
+  <renderingAttribute name="defaultColor">
+    <filter nightMode="true" attrColorValue="$n_bg"/>
+    <filter attrColorValue="$d_bg"/>
+  </renderingAttribute>
+
+  <!-- ===== Áreas ===== -->
+  <polygon>
+    <switch>
+      <switch nightMode="true">
+        <case tag="landuse" value="forest"    color="$n_forest"/>
+        <case tag="natural" value="wood"      color="$n_forest"/>
+        <case tag="natural" value="scrub"     color="$n_scrub"/>
+        <case tag="natural" value="heath"     color="$n_scrub"/>
+        <case tag="natural" value="water"     color="$n_water"/>
+        <case tag="landuse" value="reservoir" color="$n_water"/>
+        <case tag="natural" value="land"      color="$n_bg"/>
+        <case tag="place"   value="island"    color="$n_bg"/>
+      </switch>
+      <switch>
+        <case tag="landuse" value="forest"    color="$d_forest"/>
+        <case tag="natural" value="wood"      color="$d_forest"/>
+        <case tag="natural" value="scrub"     color="$d_scrub"/>
+        <case tag="natural" value="heath"     color="$d_scrub"/>
+        <case tag="natural" value="water"     color="$d_water"/>
+        <case tag="landuse" value="reservoir" color="$d_water"/>
+        <case tag="natural" value="land"      color="$d_bg"/>
+        <case tag="place"   value="island"    color="$d_bg"/>
+      </switch>
+    </switch>
+  </polygon>
+
+  <!-- ===== Líneas ===== -->
+  <line>
+    <switch>
+
+      <!-- ===================== MODO OSCURO ===================== -->
+      <switch nightMode="true">
+
+        <case tag="highway" value="motorway" minzoom="8"  color="$n_motorway" strokeWidth="4.5:4.5" color_0="$n_casing" strokeWidth_0="5.5:5.5"/>
+        <case tag="highway" value="trunk"    minzoom="8"  color="$n_motorway" strokeWidth="4:4" color_0="$n_casing" strokeWidth_0="5:5"/>
+        <case tag="highway" value="primary"  minzoom="9"  color="$n_primary"  strokeWidth="3.5:3.5" color_0="$n_casing" strokeWidth_0="4.5:4.5"/>
+        <case tag="highway" value="secondary"    minzoom="10" color="$n_mainRoad"  strokeWidth="3:3" color_0="$n_casing" strokeWidth_0="4:4"/>
+        <case tag="highway" value="tertiary"     minzoom="11" color="$n_mainRoad"  strokeWidth="2.5:2.5" color_0="$n_casing" strokeWidth_0="3.5:3.5"/>
+        <case tag="highway" value="unclassified" minzoom="12" color="$n_minorRoad" strokeWidth="2:2" color_0="$n_casing" strokeWidth_0="3:3"/>
+        <case tag="highway" value="residential"  minzoom="13" color="$n_minorRoad" strokeWidth="2:2" color_0="$n_casing" strokeWidth_0="3:3"/>
+        <case tag="highway" value="service"      minzoom="14" color="$n_minorRoad" strokeWidth="1.5:1.5"/>
+
+        <case tag="highway" value="track" minzoom="11" strokeWidth="2.5:2.5"
+              color_0="$n_casing" strokeWidth_0="3.5:3.5"
+              color_2="$n_dash" strokeWidth_2="1:1" pathEffect_2="10_6">
+          <case additional="tracktype=grade1" color="$n_g1"/>
+          <case additional="tracktype=grade2" color="$n_g2"/>
+          <case additional="tracktype=grade3" color="$n_g3"/>
+          <case additional="tracktype=grade4" color="$n_g4"/>
+          <case additional="tracktype=grade5" color="$n_g5"/>
+          <case additional="surface=compacted"   color="$n_g1"/>
+          <case additional="surface=gravel"      color="$n_g1"/>
+          <case additional="surface=fine_gravel" color="$n_g1"/>
+          <case additional="surface=pebblestone" color="$n_g1"/>
+          <case additional="surface=rock"  color="$n_g5"/>
+          <case additional="surface=soil"  color="$n_g5"/>
+          <case additional="surface=mud"   color="$n_g5"/>
+          <case additional="surface=sand"  color="$n_g5"/>
+          <case additional="surface=grass" color="$n_g5"/>
+          <case color="$n_ungraded" strokeWidth="2:2"/>
+        </case>
+
+        <case tag="highway" value="path"      minzoom="13" color="$n_path"   strokeWidth="1.25:1.25"/>
+        <case tag="highway" value="footway"   minzoom="14" color="$n_path"   strokeWidth="1:1"/>
+        <case tag="highway" value="cycleway"  minzoom="13" color="$n_path"   strokeWidth="1.25:1.25"/>
+        <case tag="highway" value="bridleway" minzoom="13" color="$n_bridle" strokeWidth="1.25:1.25"/>
+      </switch>
+
+      <!-- ===================== MODO CLARO ===================== -->
+      <switch>
+
+        <case tag="highway" value="motorway" minzoom="8"  color="$d_motorway" strokeWidth="4.5:4.5" color_0="$d_casing" strokeWidth_0="5.5:5.5"/>
+        <case tag="highway" value="trunk"    minzoom="8"  color="$d_motorway" strokeWidth="4:4" color_0="$d_casing" strokeWidth_0="5:5"/>
+        <case tag="highway" value="primary"  minzoom="9"  color="$d_primary"  strokeWidth="3.5:3.5" color_0="$d_casing" strokeWidth_0="4.5:4.5"/>
+        <case tag="highway" value="secondary"    minzoom="10" color="$d_mainRoad"  strokeWidth="3:3"/>
+        <case tag="highway" value="tertiary"     minzoom="11" color="$d_mainRoad"  strokeWidth="2.5:2.5"/>
+        <case tag="highway" value="unclassified" minzoom="12" color="$d_minorRoad" strokeWidth="2:2" color_0="$d_casing" strokeWidth_0="3:3"/>
+        <case tag="highway" value="residential"  minzoom="13" color="$d_minorRoad" strokeWidth="2:2" color_0="$d_casing" strokeWidth_0="3:3"/>
+        <case tag="highway" value="service"      minzoom="14" color="$d_minorRoad" strokeWidth="1.5:1.5" color_0="$d_casing" strokeWidth_0="2.25:2.25"/>
+
+        <case tag="highway" value="track" minzoom="11" strokeWidth="2.25:2.25"
+              color_2="$d_dash" strokeWidth_2="1:1" pathEffect_2="10_6">
+          <case additional="tracktype=grade1" color="$d_g1"/>
+          <case additional="tracktype=grade2" color="$d_g2"/>
+          <case additional="tracktype=grade3" color="$d_g3"/>
+          <case additional="tracktype=grade4" color="$d_g4"/>
+          <case additional="tracktype=grade5" color="$d_g5"/>
+          <case additional="surface=compacted"   color="$d_g1"/>
+          <case additional="surface=gravel"      color="$d_g1"/>
+          <case additional="surface=fine_gravel" color="$d_g1"/>
+          <case additional="surface=pebblestone" color="$d_g1"/>
+          <case additional="surface=rock"  color="$d_g5"/>
+          <case additional="surface=soil"  color="$d_g5"/>
+          <case additional="surface=mud"   color="$d_g5"/>
+          <case additional="surface=sand"  color="$d_g5"/>
+          <case additional="surface=grass" color="$d_g5"/>
+          <case color="$d_ungraded" strokeWidth="1.75:1.75"/>
+        </case>
+
+        <case tag="highway" value="path"      minzoom="13" color="$d_path"   strokeWidth="1:1"/>
+        <case tag="highway" value="footway"   minzoom="14" color="$d_path"   strokeWidth="0.9:0.9"/>
+        <case tag="highway" value="cycleway"  minzoom="13" color="$d_path"   strokeWidth="1:1"/>
+        <case tag="highway" value="bridleway" minzoom="13" color="$d_bridle" strokeWidth="1:1"/>
+      </switch>
+
+    </switch>
+  </line>
+
+</renderingStyle>
+

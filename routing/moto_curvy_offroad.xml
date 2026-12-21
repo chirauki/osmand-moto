@@ -1,0 +1,1015 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Perfiles de ruta personalizados para OsmAnd (moto)
+  - moto_fast      : ruta más rápida, usa autopistas y autovías
+  - moto_touring   : evita autopistas y autovías, nacionales y secundarias por igual
+  - moto_curvy     : equivalente aproximado al modo "curvy" (por defecto) de Calimoto
+  - offroad_facil  : equivalente aproximado a "Offroad Easy" de DMD2 (moto grande, neumático 50/50)
+  - offroad_medio  : equivalente aproximado a "Offroad Medium" de DMD2 (piloto con experiencia)
+
+  Instalación (Android): abre este archivo con OsmAnd, o cópialo a
+    Android/data/net.osmand.plus/files/routing/
+  y reinicia OsmAnd. Luego: Ajustes > (perfil Motocicleta) > Ajustes de navegación >
+  Tipo de navegación > elige uno de estos perfiles.
+
+  Cómo funciona el coste: distancia / min(maxSpeed, velocidad * prioridad) + penalizaciones.
+  En cada bloque gana la PRIMERA regla <select> que coincide, así que el orden importa.
+  OsmAnd no conoce la curvatura de las carreteras: "curvy" se aproxima evitando autopistas,
+  ciudades y semáforos, y premiando secundarias y terciarias.
+-->
+<osmand_routing_config defaultProfile="moto_curvy" name="moto_marc">
+
+	<!-- ============================================================= -->
+	<!-- FAST: quickest route, motorways welcome                        -->
+	<!-- ============================================================= -->
+	<!--
+	  Car-like fastest route with motorcycle access rules. Priorities stay close to 1
+	  so the travel time (speed) decides; only urban streets and bad surfaces are
+	  discouraged. maxSpeed 130 so motorway speeds are not capped.
+	-->
+	<routingProfile name="moto_fast" baseProfile="car" restrictionsAware="true"
+		minSpeed="20.0" defaultSpeed="50.0" maxSpeed="130.0"
+		sharpTurn="25" slightTurn="10" roundaboutTurn="12" onewayAware="true">
+
+		<attribute name="penaltyForReverseDirection" value="300"/>
+
+		<parameter id="avoid_motorway" name="Evitar autopistas" description="No usar autopistas" type="boolean"/>
+		<parameter id="avoid_toll" name="Evitar peajes" description="No usar vías de peaje" type="boolean"/>
+		<parameter id="avoid_ferries" name="Evitar ferris" description="No usar ferris" type="boolean"/>
+
+		<way attribute="access">
+			<select value="-1" t="osmand_change" v="delete"/>
+			<select value="-1" t="highway" v="proposed"/>
+			<select value="-1" t="highway" v="construction"/>
+			<select value="-1" t="construction" v="yes"/>
+			<if param="avoid_toll">
+				<select value="-1" t="toll" v="yes"/>
+			</if>
+			<if param="avoid_ferries">
+				<select value="-1" t="route" v="ferry"/>
+			</if>
+			<select value="-1" t="smoothness" v="impassable"/>
+			<!-- moto -->
+			<select value="-1" t="motorcycle" v="no"/>
+			<select value="-1" t="motorcycle" v="private"/>
+			<select value="-1" t="motorcycle" v="agricultural"/>
+			<select value="-1" t="motorcycle" v="forestry"/>
+			<select value="1" t="motorcycle" v="yes"/>
+			<select value="1" t="motorcycle" v="permissive"/>
+			<select value="1" t="motorcycle" v="designated"/>
+			<select value="1" t="motorcycle" v="destination"/>
+			<select value="-1" t="motor_vehicle" v="no"/>
+			<select value="-1" t="motor_vehicle" v="private"/>
+			<select value="-1" t="motor_vehicle" v="agricultural"/>
+			<select value="-1" t="motor_vehicle" v="forestry"/>
+			<select value="1" t="motor_vehicle" v="yes"/>
+			<select value="1" t="motor_vehicle" v="permissive"/>
+			<select value="1" t="motor_vehicle" v="destination"/>
+			<select value="-1" t="vehicle" v="no"/>
+			<select value="-1" t="vehicle" v="private"/>
+			<select value="-1" t="access" v="no"/>
+			<select value="-1" t="access" v="private"/>
+			<select value="-1" t="access" v="agricultural"/>
+			<select value="-1" t="access" v="forestry"/>
+			<select value="-1" t="access" v="emergency"/>
+			<!-- tipos de vía -->
+			<select value="1" t="highway" v="motorway"/>
+			<select value="1" t="highway" v="motorway_link"/>
+			<select value="1" t="highway" v="trunk"/>
+			<select value="1" t="highway" v="trunk_link"/>
+			<select value="1" t="highway" v="primary"/>
+			<select value="1" t="highway" v="primary_link"/>
+			<select value="1" t="highway" v="secondary"/>
+			<select value="1" t="highway" v="secondary_link"/>
+			<select value="1" t="highway" v="tertiary"/>
+			<select value="1" t="highway" v="tertiary_link"/>
+			<select value="1" t="highway" v="unclassified"/>
+			<select value="1" t="highway" v="road"/>
+			<select value="1" t="highway" v="residential"/>
+			<select value="1" t="highway" v="living_street"/>
+			<select value="1" t="highway" v="service"/>
+			<!-- pistas permitidas solo para llegar a un destino que esté en ellas (prioridad muy baja abajo) -->
+			<select value="1" t="highway" v="track"/>
+			<select value="1" t="route" v="ferry"/>
+			<select value="-1"/>
+		</way>
+
+		<way attribute="oneway">
+			<select value="1" t="oneway:motorcycle" v="yes"/>
+			<select value="0" t="oneway:motorcycle" v="no"/>
+			<select value="-1" t="oneway:motorcycle" v="-1"/>
+			<select value="1" t="oneway:motor_vehicle" v="yes"/>
+			<select value="0" t="oneway:motor_vehicle" v="no"/>
+			<select value="-1" t="oneway:motor_vehicle" v="-1"/>
+			<select value="1" t="oneway" v="yes"/>
+			<select value="1" t="oneway" v="1"/>
+			<select value="-1" t="oneway" v="-1"/>
+			<select value="1" t="junction" v="roundabout"/>
+			<select value="1" t="roundabout"/>
+		</way>
+
+		<way attribute="speed" type="speed">
+			<select value="90" t="highway" v="motorway_link"/>
+			<select value="80" t="highway" v="trunk_link"/>
+			<select value="$maxspeed:motorcycle" t="maxspeed:motorcycle"/>
+			<select value="$maxspeed" t="maxspeed"/>
+			<select value="120" t="highway" v="motorway"/>
+			<select value="100" t="highway" v="trunk"/>
+			<select value="80" t="highway" v="primary"/>
+			<select value="60" t="highway" v="primary_link"/>
+			<select value="70" t="highway" v="secondary"/>
+			<select value="55" t="highway" v="secondary_link"/>
+			<select value="60" t="highway" v="tertiary"/>
+			<select value="45" t="highway" v="tertiary_link"/>
+			<select value="45" t="highway" v="unclassified"/>
+			<select value="40" t="highway" v="road"/>
+			<select value="30" t="highway" v="residential"/>
+			<select value="20" t="highway" v="living_street"/>
+			<select value="25" t="highway" v="service"/>
+			<select value="15" t="highway" v="track"/>
+			<select value="15" t="route" v="ferry"/>
+		</way>
+
+		<way attribute="priority">
+			<!-- restricted access -->
+			<select value="0.1" t="motor_vehicle" v="destination"/>
+			<select value="0.1" t="access" v="destination"/>
+			<select value="0.1" t="access" v="customers"/>
+			<!-- bad or unpaved surface: tarmac-only profile -->
+			<select value="0.05" t="highway" v="track"/>
+			<select value="0.1" t="surface" v="unpaved"/>
+			<select value="0.1" t="surface" v="gravel"/>
+			<select value="0.1" t="surface" v="fine_gravel"/>
+			<select value="0.1" t="surface" v="compacted"/>
+			<select value="0.1" t="surface" v="dirt"/>
+			<select value="0.1" t="surface" v="earth"/>
+			<select value="0.1" t="surface" v="ground"/>
+			<select value="0.1" t="surface" v="grass"/>
+			<select value="0.1" t="surface" v="sand"/>
+			<select value="0.1" t="surface" v="mud"/>
+			<select value="0.7" t="surface" v="sett"/>
+			<select value="0.7" t="surface" v="cobblestone"/>
+			<select value="0.5" t="smoothness" v="bad"/>
+			<select value="0.2" t="smoothness" v="very_bad"/>
+			<select value="0.05" t="smoothness" v="horrible"/>
+			<select value="0.05" t="smoothness" v="very_horrible"/>
+			<if param="avoid_motorway">
+				<select value="0.1" t="highway" v="motorway"/>
+				<select value="0.1" t="highway" v="motorway_link"/>
+			</if>
+			<!-- main roads: neutral, time decides -->
+			<select value="1.0" t="highway" v="motorway"/>
+			<select value="1.0" t="highway" v="motorway_link"/>
+			<select value="1.0" t="highway" v="trunk"/>
+			<select value="1.0" t="highway" v="trunk_link"/>
+			<select value="1.0" t="highway" v="primary"/>
+			<select value="1.0" t="highway" v="primary_link"/>
+			<select value="0.95" t="highway" v="secondary"/>
+			<select value="0.95" t="highway" v="secondary_link"/>
+			<select value="0.9" t="highway" v="tertiary"/>
+			<select value="0.9" t="highway" v="tertiary_link"/>
+			<select value="0.85" t="highway" v="unclassified"/>
+			<select value="0.8" t="highway" v="road"/>
+			<!-- urban streets: mild penalty, cutting through towns is fine if faster -->
+			<select value="0.7" t="highway" v="residential"/>
+			<select value="0.5" t="highway" v="living_street"/>
+			<select value="0.5" t="highway" v="service"/>
+		</way>
+
+		<way attribute="penalty_transition">
+			<select value="0" t="highway" v="motorway"/>
+			<select value="0" t="highway" v="motorway_link"/>
+			<select value="0" t="highway" v="trunk"/>
+			<select value="0" t="highway" v="trunk_link"/>
+			<select value="5" t="highway" v="primary"/>
+			<select value="5" t="highway" v="primary_link"/>
+			<select value="10" t="highway" v="secondary"/>
+			<select value="10" t="highway" v="secondary_link"/>
+			<select value="15" t="highway" v="tertiary"/>
+			<select value="15" t="highway" v="tertiary_link"/>
+			<select value="20" t="highway" v="unclassified"/>
+			<select value="30" t="highway" v="road"/>
+			<select value="40" t="highway" v="residential"/>
+			<select value="60" t="highway" v="living_street"/>
+			<select value="60" t="highway" v="service"/>
+			<select value="200" t="highway" v="track"/>
+			<select value="40"/>
+		</way>
+
+		<point attribute="obstacle">
+			<select value="-1" t="barrier" v="block"/>
+			<select value="-1" t="barrier" v="jersey_barrier"/>
+			<select value="10" t="highway" v="traffic_signals"/>
+			<select value="5" t="highway" v="stop"/>
+			<select value="2" t="highway" v="give_way"/>
+			<select value="2" t="highway" v="crossing"/>
+			<select value="30" t="barrier" v="toll_booth"/>
+			<select value="20" t="barrier" v="gate"/>
+		</point>
+
+		<point attribute="obstacle_time">
+			<select value="20" t="highway" v="traffic_signals"/>
+			<select value="5" t="highway" v="stop"/>
+			<select value="30" t="barrier" v="toll_booth"/>
+		</point>
+	</routingProfile>
+
+
+	<!-- ============================================================= -->
+	<!-- TOURING: no motorways or dual carriageways, national roads OK  -->
+	<!-- ============================================================= -->
+	<!--
+	  Avoids motorway and trunk (autopistas / autovías) but treats primary (nacionales),
+	  secondary and tertiary roads alike, without chasing curves. Motorways are not
+	  forbidden: with priority 0.4 they are only used when there is no sensible
+	  alternative (effective speed ~ 120 * 0.4 = 48 km/h, below a primary road).
+	-->
+	<routingProfile name="moto_touring" baseProfile="car" restrictionsAware="true"
+		minSpeed="15.0" defaultSpeed="50.0" maxSpeed="90.0"
+		sharpTurn="20" slightTurn="8" roundaboutTurn="12" onewayAware="true">
+
+		<attribute name="penaltyForReverseDirection" value="300"/>
+
+		<parameter id="avoid_motorway" name="Evitar autopistas (fuerte)" description="Penaliza mucho más autopistas y autovías" type="boolean"/>
+		<parameter id="avoid_toll" name="Evitar peajes" description="No usar vías de peaje" type="boolean"/>
+		<parameter id="avoid_ferries" name="Evitar ferris" description="No usar ferris" type="boolean"/>
+
+		<way attribute="access">
+			<select value="-1" t="osmand_change" v="delete"/>
+			<select value="-1" t="highway" v="proposed"/>
+			<select value="-1" t="highway" v="construction"/>
+			<select value="-1" t="construction" v="yes"/>
+			<if param="avoid_toll">
+				<select value="-1" t="toll" v="yes"/>
+			</if>
+			<if param="avoid_ferries">
+				<select value="-1" t="route" v="ferry"/>
+			</if>
+			<select value="-1" t="smoothness" v="impassable"/>
+			<!-- moto -->
+			<select value="-1" t="motorcycle" v="no"/>
+			<select value="-1" t="motorcycle" v="private"/>
+			<select value="-1" t="motorcycle" v="agricultural"/>
+			<select value="-1" t="motorcycle" v="forestry"/>
+			<select value="1" t="motorcycle" v="yes"/>
+			<select value="1" t="motorcycle" v="permissive"/>
+			<select value="1" t="motorcycle" v="designated"/>
+			<select value="1" t="motorcycle" v="destination"/>
+			<select value="-1" t="motor_vehicle" v="no"/>
+			<select value="-1" t="motor_vehicle" v="private"/>
+			<select value="-1" t="motor_vehicle" v="agricultural"/>
+			<select value="-1" t="motor_vehicle" v="forestry"/>
+			<select value="1" t="motor_vehicle" v="yes"/>
+			<select value="1" t="motor_vehicle" v="permissive"/>
+			<select value="1" t="motor_vehicle" v="destination"/>
+			<select value="-1" t="vehicle" v="no"/>
+			<select value="-1" t="vehicle" v="private"/>
+			<select value="-1" t="access" v="no"/>
+			<select value="-1" t="access" v="private"/>
+			<select value="-1" t="access" v="agricultural"/>
+			<select value="-1" t="access" v="forestry"/>
+			<select value="-1" t="access" v="emergency"/>
+			<!-- tipos de vía -->
+			<select value="1" t="highway" v="motorway"/>
+			<select value="1" t="highway" v="motorway_link"/>
+			<select value="1" t="highway" v="trunk"/>
+			<select value="1" t="highway" v="trunk_link"/>
+			<select value="1" t="highway" v="primary"/>
+			<select value="1" t="highway" v="primary_link"/>
+			<select value="1" t="highway" v="secondary"/>
+			<select value="1" t="highway" v="secondary_link"/>
+			<select value="1" t="highway" v="tertiary"/>
+			<select value="1" t="highway" v="tertiary_link"/>
+			<select value="1" t="highway" v="unclassified"/>
+			<select value="1" t="highway" v="road"/>
+			<select value="1" t="highway" v="residential"/>
+			<select value="1" t="highway" v="living_street"/>
+			<select value="1" t="highway" v="service"/>
+			<!-- pistas permitidas solo para llegar a un destino que esté en ellas (prioridad muy baja abajo) -->
+			<select value="1" t="highway" v="track"/>
+			<select value="1" t="route" v="ferry"/>
+			<select value="-1"/>
+		</way>
+
+		<way attribute="oneway">
+			<select value="1" t="oneway:motorcycle" v="yes"/>
+			<select value="0" t="oneway:motorcycle" v="no"/>
+			<select value="-1" t="oneway:motorcycle" v="-1"/>
+			<select value="1" t="oneway:motor_vehicle" v="yes"/>
+			<select value="0" t="oneway:motor_vehicle" v="no"/>
+			<select value="-1" t="oneway:motor_vehicle" v="-1"/>
+			<select value="1" t="oneway" v="yes"/>
+			<select value="1" t="oneway" v="1"/>
+			<select value="-1" t="oneway" v="-1"/>
+			<select value="1" t="junction" v="roundabout"/>
+			<select value="1" t="roundabout"/>
+		</way>
+
+		<way attribute="speed" type="speed">
+			<select value="90" t="highway" v="motorway_link"/>
+			<select value="80" t="highway" v="trunk_link"/>
+			<select value="$maxspeed:motorcycle" t="maxspeed:motorcycle"/>
+			<select value="$maxspeed" t="maxspeed"/>
+			<select value="120" t="highway" v="motorway"/>
+			<select value="100" t="highway" v="trunk"/>
+			<select value="80" t="highway" v="primary"/>
+			<select value="60" t="highway" v="primary_link"/>
+			<select value="70" t="highway" v="secondary"/>
+			<select value="55" t="highway" v="secondary_link"/>
+			<select value="55" t="highway" v="tertiary"/>
+			<select value="45" t="highway" v="tertiary_link"/>
+			<select value="40" t="highway" v="unclassified"/>
+			<select value="35" t="highway" v="road"/>
+			<select value="30" t="highway" v="residential"/>
+			<select value="20" t="highway" v="living_street"/>
+			<select value="25" t="highway" v="service"/>
+			<select value="15" t="highway" v="track"/>
+			<select value="15" t="route" v="ferry"/>
+		</way>
+
+		<way attribute="priority">
+			<!-- restricted access -->
+			<select value="0.1" t="motor_vehicle" v="destination"/>
+			<select value="0.1" t="access" v="destination"/>
+			<select value="0.1" t="access" v="customers"/>
+			<!-- bad or unpaved surface: tarmac-only profile -->
+			<select value="0.05" t="highway" v="track"/>
+			<select value="0.1" t="surface" v="unpaved"/>
+			<select value="0.1" t="surface" v="gravel"/>
+			<select value="0.1" t="surface" v="fine_gravel"/>
+			<select value="0.1" t="surface" v="compacted"/>
+			<select value="0.1" t="surface" v="dirt"/>
+			<select value="0.1" t="surface" v="earth"/>
+			<select value="0.1" t="surface" v="ground"/>
+			<select value="0.1" t="surface" v="grass"/>
+			<select value="0.1" t="surface" v="sand"/>
+			<select value="0.1" t="surface" v="mud"/>
+			<select value="0.7" t="surface" v="sett"/>
+			<select value="0.7" t="surface" v="cobblestone"/>
+			<select value="0.5" t="smoothness" v="bad"/>
+			<select value="0.2" t="smoothness" v="very_bad"/>
+			<select value="0.05" t="smoothness" v="horrible"/>
+			<select value="0.05" t="smoothness" v="very_horrible"/>
+			<!-- motorways and dual carriageways: penalised, even more with the parameter -->
+			<if param="avoid_motorway">
+				<select value="0.1" t="highway" v="motorway"/>
+				<select value="0.1" t="highway" v="motorway_link"/>
+				<select value="0.15" t="highway" v="trunk"/>
+				<select value="0.15" t="highway" v="trunk_link"/>
+			</if>
+			<select value="0.4" t="highway" v="motorway"/>
+			<select value="0.4" t="highway" v="motorway_link"/>
+			<select value="0.5" t="highway" v="trunk"/>
+			<select value="0.5" t="highway" v="trunk_link"/>
+			<!-- the core of this profile: national, regional and local roads alike -->
+			<select value="1.0" t="highway" v="primary"/>
+			<select value="1.0" t="highway" v="primary_link"/>
+			<select value="1.0" t="highway" v="secondary"/>
+			<select value="1.0" t="highway" v="secondary_link"/>
+			<select value="1.0" t="highway" v="tertiary"/>
+			<select value="1.0" t="highway" v="tertiary_link"/>
+			<select value="0.85" t="highway" v="unclassified"/>
+			<select value="0.8" t="highway" v="road"/>
+			<!-- urban streets: go around towns when reasonable -->
+			<select value="0.45" t="highway" v="residential"/>
+			<select value="0.3" t="highway" v="living_street"/>
+			<select value="0.3" t="highway" v="service"/>
+		</way>
+
+		<way attribute="penalty_transition">
+			<select value="0" t="highway" v="motorway"/>
+			<select value="5" t="highway" v="motorway_link"/>
+			<select value="10" t="highway" v="trunk"/>
+			<select value="10" t="highway" v="trunk_link"/>
+			<select value="10" t="highway" v="primary"/>
+			<select value="10" t="highway" v="primary_link"/>
+			<select value="15" t="highway" v="secondary"/>
+			<select value="15" t="highway" v="secondary_link"/>
+			<select value="20" t="highway" v="tertiary"/>
+			<select value="20" t="highway" v="tertiary_link"/>
+			<select value="35" t="highway" v="unclassified"/>
+			<select value="50" t="highway" v="road"/>
+			<select value="150" t="highway" v="residential"/>
+			<select value="200" t="highway" v="living_street"/>
+			<select value="200" t="highway" v="service"/>
+			<select value="300" t="highway" v="track"/>
+			<select value="150"/>
+		</way>
+
+		<point attribute="obstacle">
+			<select value="-1" t="barrier" v="block"/>
+			<select value="-1" t="barrier" v="jersey_barrier"/>
+			<select value="15" t="highway" v="traffic_signals"/>
+			<select value="8" t="highway" v="stop"/>
+			<select value="3" t="highway" v="give_way"/>
+			<select value="3" t="highway" v="crossing"/>
+			<select value="30" t="barrier" v="toll_booth"/>
+			<select value="20" t="barrier" v="gate"/>
+		</point>
+
+		<point attribute="obstacle_time">
+			<select value="20" t="highway" v="traffic_signals"/>
+			<select value="5" t="highway" v="stop"/>
+			<select value="30" t="barrier" v="toll_booth"/>
+		</point>
+	</routingProfile>
+
+
+	<!-- ============================================================= -->
+	<!-- 1. CURVY (tipo Calimoto, nivel normal)                         -->
+	<!-- ============================================================= -->
+	<routingProfile name="moto_curvy" baseProfile="car" restrictionsAware="true"
+		minSpeed="15.0" defaultSpeed="45.0" maxSpeed="80.0"
+		sharpTurn="20" slightTurn="8" roundaboutTurn="12" onewayAware="true">
+
+		<attribute name="penaltyForReverseDirection" value="300"/>
+
+		<parameter id="avoid_motorway" name="Evitar autopistas (fuerte)" description="Penaliza mucho más autopistas y autovías" type="boolean"/>
+		<parameter id="avoid_toll" name="Evitar peajes" description="No usar vías de peaje" type="boolean"/>
+		<parameter id="avoid_ferries" name="Evitar ferris" description="No usar ferris" type="boolean"/>
+
+		<way attribute="access">
+			<select value="-1" t="osmand_change" v="delete"/>
+			<select value="-1" t="highway" v="proposed"/>
+			<select value="-1" t="highway" v="construction"/>
+			<select value="-1" t="construction" v="yes"/>
+			<if param="avoid_toll">
+				<select value="-1" t="toll" v="yes"/>
+			</if>
+			<if param="avoid_ferries">
+				<select value="-1" t="route" v="ferry"/>
+			</if>
+			<select value="-1" t="smoothness" v="impassable"/>
+			<!-- moto -->
+			<select value="-1" t="motorcycle" v="no"/>
+			<select value="-1" t="motorcycle" v="private"/>
+			<select value="-1" t="motorcycle" v="agricultural"/>
+			<select value="-1" t="motorcycle" v="forestry"/>
+			<select value="1" t="motorcycle" v="yes"/>
+			<select value="1" t="motorcycle" v="permissive"/>
+			<select value="1" t="motorcycle" v="designated"/>
+			<select value="1" t="motorcycle" v="destination"/>
+			<select value="-1" t="motor_vehicle" v="no"/>
+			<select value="-1" t="motor_vehicle" v="private"/>
+			<select value="-1" t="motor_vehicle" v="agricultural"/>
+			<select value="-1" t="motor_vehicle" v="forestry"/>
+			<select value="1" t="motor_vehicle" v="yes"/>
+			<select value="1" t="motor_vehicle" v="permissive"/>
+			<select value="1" t="motor_vehicle" v="destination"/>
+			<select value="-1" t="vehicle" v="no"/>
+			<select value="-1" t="vehicle" v="private"/>
+			<select value="-1" t="access" v="no"/>
+			<select value="-1" t="access" v="private"/>
+			<select value="-1" t="access" v="agricultural"/>
+			<select value="-1" t="access" v="forestry"/>
+			<select value="-1" t="access" v="emergency"/>
+			<!-- tipos de vía -->
+			<select value="1" t="highway" v="motorway"/>
+			<select value="1" t="highway" v="motorway_link"/>
+			<select value="1" t="highway" v="trunk"/>
+			<select value="1" t="highway" v="trunk_link"/>
+			<select value="1" t="highway" v="primary"/>
+			<select value="1" t="highway" v="primary_link"/>
+			<select value="1" t="highway" v="secondary"/>
+			<select value="1" t="highway" v="secondary_link"/>
+			<select value="1" t="highway" v="tertiary"/>
+			<select value="1" t="highway" v="tertiary_link"/>
+			<select value="1" t="highway" v="unclassified"/>
+			<select value="1" t="highway" v="road"/>
+			<select value="1" t="highway" v="residential"/>
+			<select value="1" t="highway" v="living_street"/>
+			<select value="1" t="highway" v="service"/>
+			<!-- pistas permitidas solo para llegar a un destino que esté en ellas (prioridad muy baja abajo) -->
+			<select value="1" t="highway" v="track"/>
+			<select value="1" t="route" v="ferry"/>
+			<select value="-1"/>
+		</way>
+
+		<way attribute="oneway">
+			<select value="1" t="oneway:motorcycle" v="yes"/>
+			<select value="0" t="oneway:motorcycle" v="no"/>
+			<select value="-1" t="oneway:motorcycle" v="-1"/>
+			<select value="1" t="oneway:motor_vehicle" v="yes"/>
+			<select value="0" t="oneway:motor_vehicle" v="no"/>
+			<select value="-1" t="oneway:motor_vehicle" v="-1"/>
+			<select value="1" t="oneway" v="yes"/>
+			<select value="1" t="oneway" v="1"/>
+			<select value="-1" t="oneway" v="-1"/>
+			<select value="1" t="junction" v="roundabout"/>
+			<select value="1" t="roundabout"/>
+		</way>
+
+		<way attribute="speed" type="speed">
+			<select value="90" t="highway" v="motorway_link"/>
+			<select value="80" t="highway" v="trunk_link"/>
+			<select value="$maxspeed:motorcycle" t="maxspeed:motorcycle"/>
+			<select value="$maxspeed" t="maxspeed"/>
+			<select value="110" t="highway" v="motorway"/>
+			<select value="95" t="highway" v="trunk"/>
+			<select value="65" t="highway" v="primary"/>
+			<select value="60" t="highway" v="primary_link"/>
+			<select value="60" t="highway" v="secondary"/>
+			<select value="55" t="highway" v="secondary_link"/>
+			<select value="45" t="highway" v="tertiary"/>
+			<select value="45" t="highway" v="tertiary_link"/>
+			<select value="35" t="highway" v="unclassified"/>
+			<select value="35" t="highway" v="road"/>
+			<select value="30" t="highway" v="residential"/>
+			<select value="20" t="highway" v="living_street"/>
+			<select value="25" t="highway" v="service"/>
+			<select value="15" t="highway" v="track"/>
+			<select value="15" t="route" v="ferry"/>
+		</way>
+
+		<way attribute="priority">
+			<!-- accesos restringidos -->
+			<select value="0.1" t="motor_vehicle" v="destination"/>
+			<select value="0.1" t="access" v="destination"/>
+			<select value="0.1" t="access" v="customers"/>
+			<!-- firme malo / sin asfaltar: el modo curvy es de asfalto -->
+			<select value="0.05" t="highway" v="track"/>
+			<select value="0.1" t="surface" v="unpaved"/>
+			<select value="0.1" t="surface" v="gravel"/>
+			<select value="0.1" t="surface" v="fine_gravel"/>
+			<select value="0.1" t="surface" v="compacted"/>
+			<select value="0.1" t="surface" v="dirt"/>
+			<select value="0.1" t="surface" v="earth"/>
+			<select value="0.1" t="surface" v="ground"/>
+			<select value="0.1" t="surface" v="grass"/>
+			<select value="0.1" t="surface" v="sand"/>
+			<select value="0.1" t="surface" v="mud"/>
+			<select value="0.6" t="surface" v="sett"/>
+			<select value="0.6" t="surface" v="cobblestone"/>
+			<select value="0.5" t="smoothness" v="bad"/>
+			<select value="0.2" t="smoothness" v="very_bad"/>
+			<select value="0.05" t="smoothness" v="horrible"/>
+			<select value="0.05" t="smoothness" v="very_horrible"/>
+			<!-- autopistas y autovías: muy penalizadas, aún más con el parámetro -->
+			<if param="avoid_motorway">
+				<select value="0.05" t="highway" v="motorway"/>
+				<select value="0.05" t="highway" v="motorway_link"/>
+				<select value="0.15" t="highway" v="trunk"/>
+				<select value="0.15" t="highway" v="trunk_link"/>
+			</if>
+			<select value="0.2" t="highway" v="motorway"/>
+			<select value="0.2" t="highway" v="motorway_link"/>
+			<select value="0.55" t="highway" v="trunk"/>
+			<select value="0.55" t="highway" v="trunk_link"/>
+			<!-- nacionales: aceptables -->
+			<select value="0.8" t="highway" v="primary"/>
+			<select value="0.8" t="highway" v="primary_link"/>
+			<!-- el núcleo del modo curvy: secundarias y terciarias -->
+			<select value="1.15" t="highway" v="secondary"/>
+			<select value="1.0" t="highway" v="secondary_link"/>
+			<select value="1.3" t="highway" v="tertiary"/>
+			<select value="1.0" t="highway" v="tertiary_link"/>
+			<select value="1.15" t="highway" v="unclassified"/>
+			<select value="0.9" t="highway" v="road"/>
+			<!-- calles urbanas: rodear pueblos y ciudades -->
+			<select value="0.35" t="highway" v="residential"/>
+			<select value="0.2" t="highway" v="living_street"/>
+			<select value="0.25" t="highway" v="service"/>
+		</way>
+
+		<!-- coste por bajar de categoría: entrar en calles urbanas sale caro -->
+		<way attribute="penalty_transition">
+			<select value="0" t="highway" v="motorway"/>
+			<select value="5" t="highway" v="motorway_link"/>
+			<select value="10" t="highway" v="trunk"/>
+			<select value="10" t="highway" v="trunk_link"/>
+			<select value="20" t="highway" v="primary"/>
+			<select value="20" t="highway" v="primary_link"/>
+			<select value="20" t="highway" v="secondary"/>
+			<select value="20" t="highway" v="secondary_link"/>
+			<select value="25" t="highway" v="tertiary"/>
+			<select value="25" t="highway" v="tertiary_link"/>
+			<select value="40" t="highway" v="unclassified"/>
+			<select value="60" t="highway" v="road"/>
+			<select value="250" t="highway" v="residential"/>
+			<select value="300" t="highway" v="living_street"/>
+			<select value="300" t="highway" v="service"/>
+			<select value="300" t="highway" v="track"/>
+			<select value="200"/>
+		</way>
+
+		<!-- semáforos, stops y pasos de peatones: proxy de "zona urbana" -->
+		<point attribute="obstacle">
+			<select value="-1" t="barrier" v="block"/>
+			<select value="-1" t="barrier" v="jersey_barrier"/>
+			<select value="25" t="highway" v="traffic_signals"/>
+			<select value="10" t="highway" v="stop"/>
+			<select value="4" t="highway" v="give_way"/>
+			<select value="4" t="highway" v="crossing"/>
+			<select value="30" t="barrier" v="toll_booth"/>
+			<select value="20" t="barrier" v="gate"/>
+		</point>
+
+		<point attribute="obstacle_time">
+			<select value="20" t="highway" v="traffic_signals"/>
+			<select value="5" t="highway" v="stop"/>
+			<select value="30" t="barrier" v="toll_booth"/>
+		</point>
+	</routingProfile>
+
+
+	<!-- ============================================================= -->
+	<!-- 2. OFFROAD FÁCIL (tipo DMD2 Easy: moto grande, 50/50)          -->
+	<!-- ============================================================= -->
+	<routingProfile name="offroad_facil" baseProfile="car" restrictionsAware="true"
+		minSpeed="5.0" defaultSpeed="30.0" maxSpeed="60.0"
+		sharpTurn="10" slightTurn="3" roundaboutTurn="10" onewayAware="true">
+
+		<attribute name="penaltyForReverseDirection" value="120"/>
+
+		<parameter id="height_obstacles" name="Usar datos de elevación" description="Penaliza pendientes fuertes (subidas y bajadas)" type="boolean"/>
+		<parameter id="avoid_ferries" name="Evitar ferris" description="No usar ferris" type="boolean"/>
+
+		<way attribute="access">
+			<select value="-1" t="osmand_change" v="delete"/>
+			<select value="-1" t="highway" v="proposed"/>
+			<select value="-1" t="highway" v="construction"/>
+			<select value="-1" t="construction" v="yes"/>
+			<if param="avoid_ferries">
+				<select value="-1" t="route" v="ferry"/>
+			</if>
+			<!-- moto grande: nada de lo intransitable -->
+			<select value="-1" t="smoothness" v="impassable"/>
+			<select value="-1" t="smoothness" v="very_horrible"/>
+			<select value="-1" t="4wd_only" v="yes"/>
+			<select value="-1" t="highway" v="steps"/>
+			<!-- moto: se respeta la legalidad -->
+			<select value="-1" t="motorcycle" v="no"/>
+			<select value="-1" t="motorcycle" v="private"/>
+			<select value="-1" t="motorcycle" v="agricultural"/>
+			<select value="-1" t="motorcycle" v="forestry"/>
+			<select value="1" t="motorcycle" v="yes"/>
+			<select value="1" t="motorcycle" v="permissive"/>
+			<select value="1" t="motorcycle" v="designated"/>
+			<select value="1" t="motorcycle" v="destination"/>
+			<select value="-1" t="motor_vehicle" v="no"/>
+			<select value="-1" t="motor_vehicle" v="private"/>
+			<select value="-1" t="motor_vehicle" v="agricultural"/>
+			<select value="-1" t="motor_vehicle" v="forestry"/>
+			<select value="1" t="motor_vehicle" v="yes"/>
+			<select value="1" t="motor_vehicle" v="permissive"/>
+			<select value="1" t="motor_vehicle" v="destination"/>
+			<select value="-1" t="vehicle" v="no"/>
+			<select value="-1" t="vehicle" v="private"/>
+			<select value="-1" t="access" v="no"/>
+			<select value="-1" t="access" v="private"/>
+			<select value="-1" t="access" v="agricultural"/>
+			<select value="-1" t="access" v="forestry"/>
+			<select value="-1" t="access" v="emergency"/>
+			<!-- senderos: solo si tienen permiso explícito de moto (ya resuelto arriba) -->
+			<select value="-1" t="highway" v="path"/>
+			<select value="-1" t="highway" v="footway"/>
+			<select value="-1" t="highway" v="cycleway"/>
+			<select value="-1" t="highway" v="bridleway"/>
+			<select value="-1" t="highway" v="pedestrian"/>
+			<select value="1" t="highway" v="motorway"/>
+			<select value="1" t="highway" v="motorway_link"/>
+			<select value="1" t="highway" v="trunk"/>
+			<select value="1" t="highway" v="trunk_link"/>
+			<select value="1" t="highway" v="primary"/>
+			<select value="1" t="highway" v="primary_link"/>
+			<select value="1" t="highway" v="secondary"/>
+			<select value="1" t="highway" v="secondary_link"/>
+			<select value="1" t="highway" v="tertiary"/>
+			<select value="1" t="highway" v="tertiary_link"/>
+			<select value="1" t="highway" v="unclassified"/>
+			<select value="1" t="highway" v="road"/>
+			<select value="1" t="highway" v="residential"/>
+			<select value="1" t="highway" v="living_street"/>
+			<select value="1" t="highway" v="service"/>
+			<select value="1" t="highway" v="track"/>
+			<select value="1" t="route" v="ferry"/>
+			<select value="-1"/>
+		</way>
+
+		<way attribute="oneway">
+			<select value="1" t="oneway:motorcycle" v="yes"/>
+			<select value="0" t="oneway:motorcycle" v="no"/>
+			<select value="-1" t="oneway:motorcycle" v="-1"/>
+			<select value="1" t="oneway:motor_vehicle" v="yes"/>
+			<select value="0" t="oneway:motor_vehicle" v="no"/>
+			<select value="-1" t="oneway:motor_vehicle" v="-1"/>
+			<select value="1" t="oneway" v="yes"/>
+			<select value="1" t="oneway" v="1"/>
+			<select value="-1" t="oneway" v="-1"/>
+			<select value="1" t="junction" v="roundabout"/>
+			<select value="1" t="roundabout"/>
+		</way>
+
+		<way attribute="speed" type="speed">
+			<!-- suelo primero: arena y barro mandan sobre el grado de pista -->
+			<select value="8" t="surface" v="mud"/>
+			<select value="10" t="surface" v="sand"/>
+			<select value="12" t="surface" v="rock"/>
+			<select value="40" t="tracktype" v="grade1"/>
+			<select value="35" t="tracktype" v="grade2"/>
+			<select value="25" t="tracktype" v="grade3"/>
+			<select value="15" t="tracktype" v="grade4"/>
+			<select value="8" t="tracktype" v="grade5"/>
+			<select value="25" t="highway" v="track"/>
+			<select value="$maxspeed" t="maxspeed"/>
+			<select value="110" t="highway" v="motorway"/>
+			<select value="90" t="highway" v="motorway_link"/>
+			<select value="95" t="highway" v="trunk"/>
+			<select value="80" t="highway" v="trunk_link"/>
+			<select value="70" t="highway" v="primary"/>
+			<select value="60" t="highway" v="primary_link"/>
+			<select value="60" t="highway" v="secondary"/>
+			<select value="55" t="highway" v="secondary_link"/>
+			<select value="50" t="highway" v="tertiary"/>
+			<select value="45" t="highway" v="tertiary_link"/>
+			<select value="45" t="highway" v="unclassified"/>
+			<select value="40" t="highway" v="road"/>
+			<select value="30" t="highway" v="residential"/>
+			<select value="15" t="highway" v="living_street"/>
+			<select value="20" t="highway" v="service"/>
+			<select value="15" t="highway" v="path"/>
+			<select value="15" t="route" v="ferry"/>
+		</way>
+
+		<way attribute="priority">
+			<select value="0.1" t="motor_vehicle" v="destination"/>
+			<select value="0.1" t="access" v="destination"/>
+			<!-- vados y suelo traicionero: casi prohibido con moto grande -->
+			<select value="0.2" t="ford" v="yes"/>
+			<select value="0.15" t="smoothness" v="horrible"/>
+			<select value="0.5" t="smoothness" v="very_bad"/>
+			<select value="0.1" t="surface" v="mud"/>
+			<select value="0.1" t="surface" v="sand"/>
+			<select value="0.2" t="surface" v="rock"/>
+			<select value="0.6" t="surface" v="grass"/>
+			<!-- pistas: las buenas son el objetivo -->
+			<select value="0.15" t="tracktype" v="grade5"/>
+			<select value="0.5" t="tracktype" v="grade4"/>
+			<select value="1.2" t="tracktype" v="grade3"/>
+			<select value="1.3" t="tracktype" v="grade2"/>
+			<select value="1.3" t="tracktype" v="grade1"/>
+			<!-- carreteras sin asfaltar (sin tracktype) -->
+			<select value="1.2" t="surface" v="unpaved"/>
+			<select value="1.2" t="surface" v="gravel"/>
+			<select value="1.2" t="surface" v="fine_gravel"/>
+			<select value="1.2" t="surface" v="compacted"/>
+			<select value="1.1" t="surface" v="dirt"/>
+			<select value="1.1" t="surface" v="earth"/>
+			<select value="1.1" t="surface" v="ground"/>
+			<select value="1.0" t="highway" v="track"/>
+			<select value="0.3" t="highway" v="path"/>
+			<!-- asfalto: solo para enlazar tramos de tierra -->
+			<select value="0.7" t="highway" v="unclassified"/>
+			<select value="0.7" t="highway" v="road"/>
+			<select value="0.55" t="highway" v="tertiary"/>
+			<select value="0.55" t="highway" v="tertiary_link"/>
+			<select value="0.45" t="highway" v="secondary"/>
+			<select value="0.45" t="highway" v="secondary_link"/>
+			<select value="0.35" t="highway" v="primary"/>
+			<select value="0.35" t="highway" v="primary_link"/>
+			<select value="0.25" t="highway" v="trunk"/>
+			<select value="0.25" t="highway" v="trunk_link"/>
+			<select value="0.15" t="highway" v="motorway"/>
+			<select value="0.15" t="highway" v="motorway_link"/>
+			<select value="0.4" t="highway" v="service"/>
+			<select value="0.3" t="highway" v="residential"/>
+			<select value="0.2" t="highway" v="living_street"/>
+		</way>
+
+		<!-- entrar en pistas no debe castigarse (al contrario que en coche) -->
+		<way attribute="penalty_transition">
+			<select value="0" t="highway" v="motorway"/>
+			<select value="0" t="highway" v="track"/>
+			<select value="5" t="highway" v="trunk"/>
+			<select value="10" t="highway" v="primary"/>
+			<select value="10" t="highway" v="secondary"/>
+			<select value="10" t="highway" v="tertiary"/>
+			<select value="10" t="highway" v="unclassified"/>
+			<select value="120" t="highway" v="residential"/>
+			<select value="150" t="highway" v="living_street"/>
+			<select value="60" t="highway" v="service"/>
+			<select value="30"/>
+		</way>
+
+		<!-- pendientes (segundos de penalización por metro de desnivel) -->
+		<way attribute="obstacle_srtm_alt_speed">
+			<if param="height_obstacles">
+				<ge value1="-15" value2=":incline"><select value="10"/></ge>
+				<ge value1="-10" value2=":incline"><select value="3"/></ge>
+				<ge value1="10" value2=":incline"><select value="0"/></ge>
+				<ge value1="15" value2=":incline"><select value="3"/></ge>
+				<select value="10"/>
+			</if>
+		</way>
+
+		<point attribute="obstacle">
+			<select value="-1" t="barrier" v="block"/>
+			<select value="-1" t="barrier" v="bollard"/>
+			<select value="-1" t="barrier" v="motorcycle_barrier"/>
+			<select value="-1" t="barrier" v="jersey_barrier"/>
+			<select value="-1" t="barrier" v="stile"/>
+			<select value="120" t="ford" v="yes"/>
+			<select value="30" t="barrier" v="gate"/>
+			<select value="30" t="barrier" v="swing_gate"/>
+			<select value="30" t="barrier" v="lift_gate"/>
+			<select value="30" t="barrier" v="cattle_grid"/>
+			<select value="15" t="highway" v="traffic_signals"/>
+		</point>
+	</routingProfile>
+
+
+	<!-- ============================================================= -->
+	<!-- 3. OFFROAD MEDIO (tipo DMD2 Medium: piloto con experiencia)    -->
+	<!-- ============================================================= -->
+	<routingProfile name="offroad_medio" baseProfile="car" restrictionsAware="true"
+		minSpeed="5.0" defaultSpeed="25.0" maxSpeed="50.0"
+		sharpTurn="8" slightTurn="2" roundaboutTurn="10" onewayAware="true">
+
+		<attribute name="penaltyForReverseDirection" value="90"/>
+
+		<parameter id="height_obstacles" name="Usar datos de elevación" description="Penaliza solo las pendientes muy fuertes" type="boolean"/>
+		<parameter id="avoid_ferries" name="Evitar ferris" description="No usar ferris" type="boolean"/>
+
+		<way attribute="access">
+			<select value="-1" t="osmand_change" v="delete"/>
+			<select value="-1" t="highway" v="proposed"/>
+			<select value="-1" t="highway" v="construction"/>
+			<select value="-1" t="construction" v="yes"/>
+			<if param="avoid_ferries">
+				<select value="-1" t="route" v="ferry"/>
+			</if>
+			<select value="-1" t="smoothness" v="impassable"/>
+			<select value="-1" t="highway" v="steps"/>
+			<select value="-1" t="motorcycle" v="no"/>
+			<select value="-1" t="motorcycle" v="private"/>
+			<select value="-1" t="motorcycle" v="agricultural"/>
+			<select value="-1" t="motorcycle" v="forestry"/>
+			<select value="1" t="motorcycle" v="yes"/>
+			<select value="1" t="motorcycle" v="permissive"/>
+			<select value="1" t="motorcycle" v="designated"/>
+			<select value="1" t="motorcycle" v="destination"/>
+			<select value="-1" t="motor_vehicle" v="no"/>
+			<select value="-1" t="motor_vehicle" v="private"/>
+			<select value="-1" t="motor_vehicle" v="agricultural"/>
+			<select value="-1" t="motor_vehicle" v="forestry"/>
+			<select value="1" t="motor_vehicle" v="yes"/>
+			<select value="1" t="motor_vehicle" v="permissive"/>
+			<select value="1" t="motor_vehicle" v="destination"/>
+			<select value="-1" t="vehicle" v="no"/>
+			<select value="-1" t="vehicle" v="private"/>
+			<select value="-1" t="access" v="no"/>
+			<select value="-1" t="access" v="private"/>
+			<select value="-1" t="access" v="agricultural"/>
+			<select value="-1" t="access" v="forestry"/>
+			<select value="-1" t="access" v="emergency"/>
+			<select value="-1" t="highway" v="path"/>
+			<select value="-1" t="highway" v="footway"/>
+			<select value="-1" t="highway" v="cycleway"/>
+			<select value="-1" t="highway" v="bridleway"/>
+			<select value="-1" t="highway" v="pedestrian"/>
+			<select value="1" t="highway" v="motorway"/>
+			<select value="1" t="highway" v="motorway_link"/>
+			<select value="1" t="highway" v="trunk"/>
+			<select value="1" t="highway" v="trunk_link"/>
+			<select value="1" t="highway" v="primary"/>
+			<select value="1" t="highway" v="primary_link"/>
+			<select value="1" t="highway" v="secondary"/>
+			<select value="1" t="highway" v="secondary_link"/>
+			<select value="1" t="highway" v="tertiary"/>
+			<select value="1" t="highway" v="tertiary_link"/>
+			<select value="1" t="highway" v="unclassified"/>
+			<select value="1" t="highway" v="road"/>
+			<select value="1" t="highway" v="residential"/>
+			<select value="1" t="highway" v="living_street"/>
+			<select value="1" t="highway" v="service"/>
+			<select value="1" t="highway" v="track"/>
+			<select value="1" t="route" v="ferry"/>
+			<select value="-1"/>
+		</way>
+
+		<way attribute="oneway">
+			<select value="1" t="oneway:motorcycle" v="yes"/>
+			<select value="0" t="oneway:motorcycle" v="no"/>
+			<select value="-1" t="oneway:motorcycle" v="-1"/>
+			<select value="1" t="oneway:motor_vehicle" v="yes"/>
+			<select value="0" t="oneway:motor_vehicle" v="no"/>
+			<select value="-1" t="oneway:motor_vehicle" v="-1"/>
+			<select value="1" t="oneway" v="yes"/>
+			<select value="1" t="oneway" v="1"/>
+			<select value="-1" t="oneway" v="-1"/>
+			<select value="1" t="junction" v="roundabout"/>
+			<select value="1" t="roundabout"/>
+		</way>
+
+		<way attribute="speed" type="speed">
+			<select value="10" t="surface" v="mud"/>
+			<select value="15" t="surface" v="sand"/>
+			<select value="15" t="surface" v="rock"/>
+			<select value="45" t="tracktype" v="grade1"/>
+			<select value="40" t="tracktype" v="grade2"/>
+			<select value="30" t="tracktype" v="grade3"/>
+			<select value="22" t="tracktype" v="grade4"/>
+			<select value="15" t="tracktype" v="grade5"/>
+			<select value="25" t="highway" v="track"/>
+			<select value="$maxspeed" t="maxspeed"/>
+			<select value="110" t="highway" v="motorway"/>
+			<select value="90" t="highway" v="motorway_link"/>
+			<select value="95" t="highway" v="trunk"/>
+			<select value="80" t="highway" v="trunk_link"/>
+			<select value="70" t="highway" v="primary"/>
+			<select value="60" t="highway" v="primary_link"/>
+			<select value="60" t="highway" v="secondary"/>
+			<select value="55" t="highway" v="secondary_link"/>
+			<select value="50" t="highway" v="tertiary"/>
+			<select value="45" t="highway" v="tertiary_link"/>
+			<select value="45" t="highway" v="unclassified"/>
+			<select value="40" t="highway" v="road"/>
+			<select value="30" t="highway" v="residential"/>
+			<select value="15" t="highway" v="living_street"/>
+			<select value="20" t="highway" v="service"/>
+			<select value="18" t="highway" v="path"/>
+			<select value="15" t="route" v="ferry"/>
+		</way>
+
+		<way attribute="priority">
+			<select value="0.1" t="motor_vehicle" v="destination"/>
+			<select value="0.1" t="access" v="destination"/>
+			<select value="0.6" t="ford" v="yes"/>
+			<select value="0.3" t="smoothness" v="very_horrible"/>
+			<select value="0.7" t="smoothness" v="horrible"/>
+			<select value="0.3" t="surface" v="mud"/>
+			<select value="0.4" t="surface" v="sand"/>
+			<select value="0.6" t="surface" v="rock"/>
+			<select value="0.6" t="tracktype" v="grade5"/>
+			<select value="1.1" t="tracktype" v="grade4"/>
+			<select value="1.3" t="tracktype" v="grade3"/>
+			<select value="1.3" t="tracktype" v="grade2"/>
+			<select value="1.2" t="tracktype" v="grade1"/>
+			<select value="1.3" t="surface" v="unpaved"/>
+			<select value="1.3" t="surface" v="gravel"/>
+			<select value="1.3" t="surface" v="fine_gravel"/>
+			<select value="1.3" t="surface" v="compacted"/>
+			<select value="1.3" t="surface" v="dirt"/>
+			<select value="1.3" t="surface" v="earth"/>
+			<select value="1.3" t="surface" v="ground"/>
+			<select value="1.0" t="surface" v="grass"/>
+			<select value="1.2" t="highway" v="track"/>
+			<select value="0.8" t="highway" v="path"/>
+			<select value="0.6" t="highway" v="unclassified"/>
+			<select value="0.6" t="highway" v="road"/>
+			<select value="0.45" t="highway" v="tertiary"/>
+			<select value="0.45" t="highway" v="tertiary_link"/>
+			<select value="0.35" t="highway" v="secondary"/>
+			<select value="0.35" t="highway" v="secondary_link"/>
+			<select value="0.3" t="highway" v="primary"/>
+			<select value="0.3" t="highway" v="primary_link"/>
+			<select value="0.2" t="highway" v="trunk"/>
+			<select value="0.2" t="highway" v="trunk_link"/>
+			<select value="0.1" t="highway" v="motorway"/>
+			<select value="0.1" t="highway" v="motorway_link"/>
+			<select value="0.4" t="highway" v="service"/>
+			<select value="0.3" t="highway" v="residential"/>
+			<select value="0.2" t="highway" v="living_street"/>
+		</way>
+
+		<way attribute="penalty_transition">
+			<select value="0" t="highway" v="motorway"/>
+			<select value="0" t="highway" v="track"/>
+			<select value="0" t="highway" v="path"/>
+			<select value="5" t="highway" v="trunk"/>
+			<select value="10" t="highway" v="primary"/>
+			<select value="10" t="highway" v="secondary"/>
+			<select value="10" t="highway" v="tertiary"/>
+			<select value="10" t="highway" v="unclassified"/>
+			<select value="120" t="highway" v="residential"/>
+			<select value="150" t="highway" v="living_street"/>
+			<select value="60" t="highway" v="service"/>
+			<select value="30"/>
+		</way>
+
+		<way attribute="obstacle_srtm_alt_speed">
+			<if param="height_obstacles">
+				<ge value1="-25" value2=":incline"><select value="6"/></ge>
+				<ge value1="-18" value2=":incline"><select value="2"/></ge>
+				<ge value1="18" value2=":incline"><select value="0"/></ge>
+				<ge value1="25" value2=":incline"><select value="2"/></ge>
+				<select value="6"/>
+			</if>
+		</way>
+
+		<point attribute="obstacle">
+			<select value="-1" t="barrier" v="block"/>
+			<select value="-1" t="barrier" v="motorcycle_barrier"/>
+			<select value="-1" t="barrier" v="jersey_barrier"/>
+			<select value="-1" t="barrier" v="stile"/>
+			<select value="60" t="barrier" v="bollard"/>
+			<select value="30" t="ford" v="yes"/>
+			<select value="20" t="barrier" v="gate"/>
+			<select value="20" t="barrier" v="swing_gate"/>
+			<select value="20" t="barrier" v="lift_gate"/>
+			<select value="15" t="barrier" v="cattle_grid"/>
+			<select value="15" t="highway" v="traffic_signals"/>
+		</point>
+	</routingProfile>
+
+</osmand_routing_config>

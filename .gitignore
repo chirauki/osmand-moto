@@ -1,0 +1,17 @@
+# Build outputs
+dist/
+build/
+*.osf
+*.obf
+*.obf.zip
+
+# Map generation inputs and temp data
+data/
+*.osm.pbf
+*.osm
+*.osm.bz2
+
+# Local tooling
+.venv/
+__pycache__/
+.DS_Store
