@@ -40,7 +40,8 @@ def build_index(regions: list, releases: list) -> dict:
     regions: entries of maps/regions.json (`id`, `name`).
     releases: GitHub release dicts as returned by the API, each extended by the caller with
       "metadata": {"<Name>_moto.json": <parsed metadata JSON>} for the release's json assets.
-      Only `tag_name`, `draft`, `assets[].name` and `assets[].browser_download_url` are used.
+      Only `tag_name`, `draft` and `assets[].name/browser_download_url/size/state` are used.
+      A zip counts only if its state is "uploaded" and its size equals the metadata containerSize.
       Order does not matter; drafts and tags not matching maps-YYYY-MM are ignored, and only
       the two newest remaining releases are considered.
     """
@@ -50,12 +51,24 @@ def build_index(regions: list, releases: list) -> dict:
         base = asset_name(region["id"])
         zip_name, meta_name = f"{base}.obf.zip", f"{base}.json"
         for rel in newest:
-            urls = {a["name"]: a["browser_download_url"] for a in rel.get("assets", [])}
+            assets = {a["name"]: a for a in rel.get("assets", [])}
             meta = rel.get("metadata", {}).get(meta_name)
-            if zip_name in urls and meta_name in urls and meta is not None:
+            if zip_name in assets and meta_name in assets and meta is not None:
+                zip_asset = assets[zip_name]
+                if zip_asset.get("state") != "uploaded":
+                    why = f"state is {zip_asset.get('state')!r}, not 'uploaded'"
+                elif zip_asset.get("size") != meta["containerSize"]:
+                    why = (f"asset size {zip_asset.get('size')} != metadata "
+                           f"containerSize {meta['containerSize']}")
+                else:
+                    why = None
+                if why:
+                    print(f"warning: skipping {zip_name} in {rel['tag_name']}: {why}",
+                          file=sys.stderr)
+                    continue
                 items.append({
                     "filename": zip_name,
-                    "downloadurl": urls[zip_name],
+                    "downloadurl": zip_asset["browser_download_url"],
                     "timestamp": int(meta["timestamp"]),
                     "containerSize": int(meta["containerSize"]),
                     "contentSize": int(meta["contentSize"]),

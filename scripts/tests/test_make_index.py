@@ -12,11 +12,12 @@ REGIONS = [
 ]
 
 
-def release(tag, names, ts=1700000000, draft=False):
+def release(tag, names, ts=1700000000, draft=False, zip_size=10, state="uploaded"):
     return {
         "tag_name": tag,
         "draft": draft,
-        "assets": [{"name": n, "browser_download_url": f"https://x/{tag}/{n}"} for n in names],
+        "assets": [{"name": n, "browser_download_url": f"https://x/{tag}/{n}", "state": state,
+                    "size": zip_size if n.endswith(".zip") else 99} for n in names],
         "metadata": {n: {"timestamp": ts, "containerSize": 10, "contentSize": 20}
                      for n in names if n.endswith(".json")},
     }
@@ -86,3 +87,13 @@ def test_no_maps_exits_nonzero_and_writes_nothing(tmp_path, monkeypatch):
         make_index.main()
     assert e.value.code not in (0, None)
     assert not out.exists()
+
+
+@pytest.mark.parametrize("kw", [{"zip_size": 5}, {"state": "starter"}])
+def test_partial_or_mismatched_zip_falls_back_and_is_reported(kw, capsys):
+    new = release("maps-2026-12", both("Andorra_europe"), **kw)
+    old = release("maps-2026-11", both("Andorra_europe"))
+    item = make_index.build_index(REGIONS, [new, old])["items"][0]
+    assert "maps-2026-11" in item["downloadurl"]
+    err = capsys.readouterr().err
+    assert "Andorra_europe_moto.obf.zip" in err and "maps-2026-12" in err
