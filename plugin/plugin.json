@@ -8,6 +8,10 @@
     "": "Motorcycle profiles: fast, touring (no motorways) and curvy for road; easy and medium for offroad. Includes the DMD2 Topo map style.",
     "es": "Perfiles de moto: rápido, touring (sin autopistas) y curvy para carretera; fácil y medio para offroad. Incluye el estilo de mapa DMD2 Topo."
   },
+  "downloads": {
+    "name": {"": "Curvature maps", "es": "Mapas con curvas"},
+    "indexUrl": "https://chirauki.github.io/osmand-moto/maps.json"
+  },
   "routing": "routing/moto_curvy_offroad.xml",
   "rendering": "rendering/DMD2Topo.render.xml",
   "profileDefaults": {

@@ -5,7 +5,8 @@ An .osf is a zip with an items.json manifest (format version 3) plus the files i
 The bundle declares one custom plugin; every other item carries its pluginId, so OsmAnd
 installs them as part of the plugin and removes them when the plugin is removed:
 
-- PLUGIN item: id, localized name/description and version.
+- PLUGIN item: id, localized name/description, version and regionsJson (the map
+  download section, fed by the maps.json index that scripts/make_index.py builds).
 - FILE items: the routing config (subtype routing_config) and the map style
   (subtype rendering_style), stored under routing/ and rendering/ in the zip.
 - PROFILE items: one custom profile per router, derived from Motorcycle, with a
@@ -71,6 +72,35 @@ def check_rendering(path: Path, renderer: str) -> None:
         sys.exit(f"{path}: root element is {root.tag}, expected renderingStyle")
 
 
+MAP_ITEM_FIELDS = ["filename", "downloadurl", "timestamp", "containerSize", "contentSize", "name", "type"]
+
+
+def check_downloads(d: dict) -> None:
+    """Fail early: a malformed download section only shows up as an empty list on the phone."""
+    url = d.get("indexUrl")
+    if not isinstance(url, str) or not url.startswith("https://"):
+        sys.exit(f"downloads.indexUrl must be an https URL, got {url!r}")
+    name = d.get("name")
+    if not isinstance(name, dict) or not isinstance(name.get(""), str) or not name[""]:
+        sys.exit("downloads.name must be an object with a non-empty \"\" entry")
+
+
+def regions_json(plugin_id: str, d: dict) -> list:
+    """Download section of the PLUGIN item (OsmAnd's regionsJson): maps listed in a JSON index."""
+    return [{
+        "scope-id": plugin_id,
+        "path": plugin_id,
+        "type": "map",
+        "name": d["name"],
+        "items-url": {
+            "url": d["indexUrl"],
+            "format": "json",
+            "items-path": "items",
+            "mapping": {k: f"@{k}" for k in MAP_ITEM_FIELDS},
+        },
+    }]
+
+
 def build(version: str, out: Path) -> None:
     spec = json.loads((ROOT / "plugin" / "plugin.json").read_text(encoding="utf-8"))
     plugin_id = spec["pluginId"]
@@ -85,6 +115,7 @@ def build(version: str, out: Path) -> None:
 
     check_routing(routing, [p["router"] for p in spec["profiles"]])
     check_rendering(rendering, defaults["prefs"]["renderer"])
+    check_downloads(spec["downloads"])
 
     items = [{
         "type": "PLUGIN",
@@ -92,6 +123,7 @@ def build(version: str, out: Path) -> None:
         "version": plugin_version(version),
         "name": spec["name"],
         "description": spec["description"],
+        "regionsJson": regions_json(plugin_id, spec["downloads"]),
     }]
     files = {}  # zip entry name -> bytes
 

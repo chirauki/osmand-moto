@@ -1,0 +1,88 @@
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import make_index  # noqa: E402
+
+REGIONS = [
+    {"id": "andorra_europe", "name": {"": "Andorra", "es": "Andorra"}},
+    {"id": "portugal_europe", "name": {"": "Portugal", "es": "Portugal"}},
+]
+
+
+def release(tag, names, ts=1700000000, draft=False):
+    return {
+        "tag_name": tag,
+        "draft": draft,
+        "assets": [{"name": n, "browser_download_url": f"https://x/{tag}/{n}"} for n in names],
+        "metadata": {n: {"timestamp": ts, "containerSize": 10, "contentSize": 20}
+                     for n in names if n.endswith(".json")},
+    }
+
+
+def both(name):
+    return [f"{name}_moto.obf.zip", f"{name}_moto.json"]
+
+
+def test_index_item_fields():
+    idx = make_index.build_index(REGIONS, [release("maps-2026-12", both("Andorra_europe"))])
+    assert set(idx) == {"generated", "items"}
+    item = idx["items"][0]
+    assert set(item) == {"filename", "downloadurl", "timestamp", "containerSize",
+                         "contentSize", "name", "type"}
+    assert item["filename"] == "Andorra_europe_moto.obf.zip"
+    assert item["downloadurl"] == "https://x/maps-2026-12/Andorra_europe_moto.obf.zip"
+    assert item["name"] == {"": "Andorra", "es": "Andorra"}
+    assert item["type"] == "map"
+    assert isinstance(item["timestamp"], int)
+    assert (item["containerSize"], item["contentSize"]) == (10, 20)
+
+
+def test_index_falls_back_to_previous_release():
+    new = release("maps-2026-12", both("Andorra_europe"))
+    old = release("maps-2026-11", both("Andorra_europe") + both("Portugal_europe"))
+    items = {i["filename"]: i for i in make_index.build_index(REGIONS, [old, new])["items"]}
+    assert items["Andorra_europe_moto.obf.zip"]["downloadurl"].startswith("https://x/maps-2026-12/")
+    assert items["Portugal_europe_moto.obf.zip"]["downloadurl"].startswith("https://x/maps-2026-11/")
+
+
+def test_zip_without_metadata_counts_as_missing():
+    new = release("maps-2026-12", ["Andorra_europe_moto.obf.zip"])
+    old = release("maps-2026-11", both("Andorra_europe"))
+    item = make_index.build_index(REGIONS, [new, old])["items"][0]
+    assert "maps-2026-11" in item["downloadurl"]
+
+
+def test_region_missing_everywhere_is_omitted_and_reported(capsys):
+    idx = make_index.build_index(REGIONS, [release("maps-2026-12", both("Andorra_europe"))])
+    assert [i["filename"] for i in idx["items"]] == ["Andorra_europe_moto.obf.zip"]
+    assert "portugal_europe" in capsys.readouterr().err
+
+
+def test_ignores_drafts_and_other_tags_and_sorts_by_tag():
+    rels = [
+        release("v1.2.3", both("Andorra_europe")),
+        release("maps-2026-12", both("Andorra_europe"), draft=True),
+        release("maps-2026-10", both("Andorra_europe")),
+        release("maps-2026-11", both("Andorra_europe")),
+    ]
+    item = make_index.build_index(REGIONS, rels)["items"][0]
+    assert "maps-2026-11" in item["downloadurl"]
+
+
+def test_only_two_newest_releases_are_read():
+    rels = [release("maps-2026-12", []), release("maps-2026-11", []),
+            release("maps-2026-10", both("Andorra_europe"))]
+    assert make_index.build_index(REGIONS, rels)["items"] == []
+
+
+def test_no_maps_exits_nonzero_and_writes_nothing(tmp_path, monkeypatch):
+    out = tmp_path / "maps.json"
+    monkeypatch.setattr(make_index, "fetch_releases", lambda repo: [])
+    monkeypatch.setattr(sys, "argv", ["make_index.py", "--repo", "a/b", "--out", str(out)])
+    with pytest.raises(SystemExit) as e:
+        make_index.main()
+    assert e.value.code not in (0, None)
+    assert not out.exists()
