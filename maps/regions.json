@@ -1,0 +1,382 @@
+[
+ {
+  "id": "spain_andalusia_europe",
+  "name": {
+   "": "Andalusia",
+   "es": "Andalucía"
+  },
+  "runner": "github",
+  "smoke": [
+   37.3891,
+   -5.9845,
+   36.7213,
+   -4.4214
+  ]
+ },
+ {
+  "id": "spain_aragon_europe",
+  "name": {
+   "": "Aragon",
+   "es": "Aragón"
+  },
+  "runner": "github",
+  "smoke": [
+   41.6488,
+   -0.8891,
+   42.1401,
+   -0.4087
+  ]
+ },
+ {
+  "id": "spain_asturias_europe",
+  "name": {
+   "": "Asturias",
+   "es": "Asturias"
+  },
+  "runner": "github",
+  "smoke": [
+   43.3614,
+   -5.8494,
+   43.42,
+   -4.755
+  ]
+ },
+ {
+  "id": "spain_baleares_europe",
+  "name": {
+   "": "Baleares",
+   "es": "Baleares"
+  },
+  "runner": "github",
+  "smoke": [
+   39.5696,
+   2.6502,
+   39.853,
+   3.121
+  ]
+ },
+ {
+  "id": "spain_basque-country_europe",
+  "name": {
+   "": "Basque Country",
+   "es": "País Vasco"
+  },
+  "runner": "github",
+  "smoke": [
+   43.263,
+   -2.935,
+   42.8467,
+   -2.6716
+  ]
+ },
+ {
+  "id": "spain_canarias_europe",
+  "name": {
+   "": "Canarias",
+   "es": "Canarias"
+  },
+  "runner": "github",
+  "smoke": [
+   28.4636,
+   -16.2518,
+   28.051,
+   -16.717
+  ]
+ },
+ {
+  "id": "spain_cantabria_europe",
+  "name": {
+   "": "Cantabria",
+   "es": "Cantabria"
+  },
+  "runner": "github",
+  "smoke": [
+   43.4623,
+   -3.81,
+   43.153,
+   -4.627
+  ]
+ },
+ {
+  "id": "spain_castilla-la-mancha_europe",
+  "name": {
+   "": "Castilla-La Mancha",
+   "es": "Castilla-La Mancha"
+  },
+  "runner": "github",
+  "smoke": [
+   39.8628,
+   -4.0273,
+   40.0704,
+   -2.1374
+  ]
+ },
+ {
+  "id": "spain_castilla-leon_europe",
+  "name": {
+   "": "Castilla y León",
+   "es": "Castilla y León"
+  },
+  "runner": "github",
+  "smoke": [
+   41.6523,
+   -4.7245,
+   42.5987,
+   -5.5671
+  ]
+ },
+ {
+  "id": "spain_catalunya_europe",
+  "name": {
+   "": "Catalunya",
+   "es": "Cataluña"
+  },
+  "runner": "github",
+  "smoke": [
+   41.2244,
+   1.7257,
+   42.1036,
+   1.8456
+  ]
+ },
+ {
+  "id": "spain_ceuta_europe",
+  "name": {
+   "": "Ceuta",
+   "es": "Ceuta"
+  },
+  "runner": "github",
+  "smoke": [
+   35.8894,
+   -5.3198,
+   35.907,
+   -5.379
+  ],
+  "smoke_min_km": 4
+ },
+ {
+  "id": "spain_extremadura_europe",
+  "name": {
+   "": "Extremadura",
+   "es": "Extremadura"
+  },
+  "runner": "github",
+  "smoke": [
+   39.4765,
+   -6.3722,
+   38.8794,
+   -6.9707
+  ]
+ },
+ {
+  "id": "spain_galicia_europe",
+  "name": {
+   "": "Galicia",
+   "es": "Galicia"
+  },
+  "runner": "github",
+  "smoke": [
+   42.8782,
+   -8.5448,
+   42.3358,
+   -7.8639
+  ]
+ },
+ {
+  "id": "spain_madrid_europe",
+  "name": {
+   "": "Madrid",
+   "es": "Madrid"
+  },
+  "runner": "github",
+  "smoke": [
+   40.4168,
+   -3.7038,
+   40.0337,
+   -3.602
+  ]
+ },
+ {
+  "id": "spain_melilla_europe",
+  "name": {
+   "": "Melilla",
+   "es": "Melilla"
+  },
+  "runner": "github",
+  "smoke": [
+   35.2923,
+   -2.9381,
+   35.319,
+   -2.96
+  ],
+  "smoke_min_km": 2
+ },
+ {
+  "id": "spain_murcia_europe",
+  "name": {
+   "": "Murcia",
+   "es": "Murcia"
+  },
+  "runner": "github",
+  "smoke": [
+   37.9922,
+   -1.1307,
+   37.6257,
+   -0.9966
+  ]
+ },
+ {
+  "id": "spain_navarra_europe",
+  "name": {
+   "": "Navarra",
+   "es": "Navarra"
+  },
+  "runner": "github",
+  "smoke": [
+   42.8125,
+   -1.6458,
+   42.0617,
+   -1.6044
+  ]
+ },
+ {
+  "id": "spain_rioja_europe",
+  "name": {
+   "": "La Rioja",
+   "es": "La Rioja"
+  },
+  "runner": "github",
+  "smoke": [
+   42.4627,
+   -2.445,
+   42.305,
+   -1.965
+  ]
+ },
+ {
+  "id": "spain_valencia_europe",
+  "name": {
+   "": "Valencia",
+   "es": "Comunidad Valenciana"
+  },
+  "runner": "github",
+  "smoke": [
+   39.4699,
+   -0.3763,
+   38.7054,
+   -0.4743
+  ]
+ },
+ {
+  "id": "france_new-aquitaine_pyrenees-atlantiques_europe",
+  "name": {
+   "": "Pyrenees-Atlantiques",
+   "es": "Pirineos Atlánticos"
+  },
+  "runner": "github",
+  "smoke": [
+   43.4929,
+   -1.4748,
+   43.2951,
+   -0.3708
+  ]
+ },
+ {
+  "id": "france_occitania_hautes-pyrenees_europe",
+  "name": {
+   "": "Hautes-Pyrenees",
+   "es": "Altos Pirineos"
+  },
+  "runner": "github",
+  "smoke": [
+   43.2328,
+   0.0781,
+   42.9033,
+   0.3647
+  ]
+ },
+ {
+  "id": "france_occitania_haute-garonne_europe",
+  "name": {
+   "": "Haute-Garonne",
+   "es": "Alta Garona"
+  },
+  "runner": "github",
+  "smoke": [
+   43.6047,
+   1.4442,
+   43.1086,
+   0.7238
+  ]
+ },
+ {
+  "id": "france_occitania_ariege_europe",
+  "name": {
+   "": "Ariege",
+   "es": "Ariège"
+  },
+  "runner": "github",
+  "smoke": [
+   42.965,
+   1.605,
+   42.985,
+   1.145
+  ]
+ },
+ {
+  "id": "france_occitania_pyrenees-orientales_europe",
+  "name": {
+   "": "Pyrenees-Orientales",
+   "es": "Pirineos Orientales"
+  },
+  "runner": "github",
+  "smoke": [
+   42.6887,
+   2.8948,
+   42.617,
+   2.423
+  ]
+ },
+ {
+  "id": "portugal_europe",
+  "name": {
+   "": "Portugal",
+   "es": "Portugal"
+  },
+  "runner": "github",
+  "smoke": [
+   38.7223,
+   -9.1393,
+   41.1579,
+   -8.6291
+  ]
+ },
+ {
+  "id": "andorra_europe",
+  "name": {
+   "": "Andorra",
+   "es": "Andorra"
+  },
+  "runner": "github",
+  "smoke": [
+   42.463,
+   1.4913,
+   42.543,
+   1.733
+  ]
+ },
+ {
+  "id": "italy_sardegna_europe",
+  "name": {
+   "": "Sardegna",
+   "es": "Cerdeña"
+  },
+  "runner": "github",
+  "smoke": [
+   39.2238,
+   9.1217,
+   40.7259,
+   8.5556
+  ]
+ }
+]
