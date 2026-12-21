@@ -1,0 +1,27 @@
+{
+  "pluginId": "osmand_moto",
+  "name": {
+    "": "Moto routing (osmand-moto)",
+    "es": "Rutas moto (osmand-moto)"
+  },
+  "description": {
+    "": "Motorcycle profiles: fast, touring (no motorways) and curvy for road; easy and medium for offroad. Includes the DMD2 Topo map style.",
+    "es": "Perfiles de moto: rápido, touring (sin autopistas) y curvy para carretera; fácil y medio para offroad. Incluye el estilo de mapa DMD2 Topo."
+  },
+  "routing": "routing/moto_curvy_offroad.xml",
+  "rendering": "rendering/DMD2-topo.render.xml",
+  "profileDefaults": {
+    "parent": "motorcycle",
+    "prefs": {
+      "renderer": "DMD2 topo",
+      "route_calculation_method": "STANDARD_ONLY"
+    }
+  },
+  "profiles": [
+    {"key": "osmandmoto_fast",     "name": "Moto Fast",           "router": "moto_fast",     "icon": "ic_action_motorcycle_dark",   "color": "BLUE"},
+    {"key": "osmandmoto_touring",  "name": "Moto Touring",        "router": "moto_touring",  "icon": "ic_action_motorcycle_dark",   "color": "GREEN"},
+    {"key": "osmandmoto_curvy",    "name": "Moto Curvy",          "router": "moto_curvy",    "icon": "ic_action_motorcycle_dark",   "color": "RED"},
+    {"key": "osmandmoto_off_easy", "name": "Moto Offroad fácil",  "router": "offroad_facil", "icon": "ic_action_enduro_motorcycle", "color": "DARK_YELLOW"},
+    {"key": "osmandmoto_off_med",  "name": "Moto Offroad medio",  "router": "offroad_medio", "icon": "ic_action_enduro_motorcycle", "color": "PURPLE"}
+  ]
+}
