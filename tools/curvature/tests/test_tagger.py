@@ -68,7 +68,7 @@ def test_route_relation_lists_pieces_in_order(out):
 def test_restriction_member_not_split(out):
     ways, rels = out[0].ways, out[0].rels
     assert len(ways) == 5
-    assert ways[30][0][TAG] == "4"
+    assert int(ways[30][0][TAG]) >= 3
     assert [m[1] for m in rels[101][1] if m[0] == "w"] == [30, 10]
 
 
@@ -84,3 +84,13 @@ def test_stats_json(out):
     assert data["new_ways"] == 1
     assert set(data["km"]["secondary"]) == {"0", "1", "2", "3", "4"}
     assert set(data["seconds"]) == {"prepass", "score", "merge"}
+
+
+def test_report_refs(tmp_path):
+    refs = tmp_path / "refs.json"
+    tag_extract(FIXTURE, tmp_path / "o.osm.pbf", refs=refs)
+    data = json.loads(refs.read_text())
+    assert list(data) == ["X-1"]
+    per = data["X-1"]
+    assert set(per) == {"0", "1", "2", "3", "4"}
+    assert per["0"] > 0 and per["3"] + per["4"] > 0

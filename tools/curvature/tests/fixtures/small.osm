@@ -664,6 +664,7 @@
   <nd ref="1226"/>
   <tag k="highway" v="secondary"/>
   <tag k="name" v="Mixed"/>
+  <tag k="ref" v="X-1"/>
  </way>
  <way id="30" version="1">
   <nd ref="1227"/>

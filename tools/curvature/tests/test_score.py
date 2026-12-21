@@ -29,14 +29,14 @@ def test_jittered_straight_stays_class_0():
     assert classify(d) == 0
 
 
-def test_arc_radius_20m_weight_2():
+def test_arc_radius_20m_weight_3():
     _, weights = sample_weights(arc(20, math.pi * 20))
-    assert weights and all(w == 2.0 for w in weights)
+    assert weights and all(w == 3.0 for w in weights)
 
 
-def test_arc_radius_150m_weight_1():
+def test_arc_radius_150m_weight_0_3():
     _, weights = sample_weights(arc(150, 400))
-    assert weights and all(w == 1.0 for w in weights)
+    assert weights and all(w == 0.3 for w in weights)
 
 
 def test_arc_radius_300m_weight_0():
@@ -51,9 +51,11 @@ def test_short_way_returns_zero_density():
 
 
 def test_classify_bounds():
-    assert classify(0.09) == 0
-    assert classify(0.10) == 1
-    assert classify(0.70) == 4
+    assert classify(0.24) == 0
+    assert classify(0.25) == 1
+    assert classify(0.45) == 2
+    assert classify(0.68) == 3
+    assert classify(0.80) == 4
 
 
 def test_to_xy_scales_by_latitude():

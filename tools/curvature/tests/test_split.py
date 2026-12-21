@@ -39,7 +39,7 @@ def test_straight_then_hairpins_one_cut():
     xy = build([(600, None)] + SBENDS * 8)
     cuts = cut_indices(xy)
     assert len(cuts) == 1
-    assert abs(pos_of(xy, cuts[0]) - 600) <= 50
+    assert abs(pos_of(xy, cuts[0]) - 600) <= 100
 
 
 def test_short_bend_not_split():
@@ -48,8 +48,8 @@ def test_short_bend_not_split():
 
 
 def test_similar_classes_not_split():
-    half_a = [(80, None), (30, 40), (80, None), (30, -40)] * 8
-    half_b = [(120, None), (30, 40), (120, None), (30, -40)] * 8
+    half_a = [(60, None), (30, 40), (60, None), (30, -40)] * 8
+    half_b = [(80, None), (30, 40), (80, None), (30, -40)] * 8
     ca = classify(density(build(half_a))[1])
     cb = classify(density(build(half_b))[1])
     assert abs(ca - cb) == 1

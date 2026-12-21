@@ -10,9 +10,9 @@ import math
 STEP_M = 10.0  # resample spacing
 ARM = 3        # radius from points ARM samples apart (30 m)
 # radius upper bound (m) -> weight; tighter bends weigh more
-WEIGHTS = ((30, 2.0), (60, 1.6), (100, 1.3), (175, 1.0))
+WEIGHTS = ((30, 3.0), (60, 2.2), (100, 1.4), (175, 0.3))
 # density lower bounds for classes 1..4
-THRESHOLDS = (0.10, 0.25, 0.45, 0.70)
+THRESHOLDS = (0.25, 0.45, 0.68, 0.80)
 
 _KY = 110540.0
 _KX_EQUATOR = 111320.0

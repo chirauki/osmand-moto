@@ -13,8 +13,10 @@ def main(argv=None):
     ap.add_argument("src", type=Path, help="input extract (.osm.pbf or .osm)")
     ap.add_argument("dst", type=Path, help="output extract")
     ap.add_argument("--stats", type=Path, help="write statistics JSON here")
+    ap.add_argument("--report-refs", type=Path,
+                    help="write km per class per ref (trunk..tertiary) JSON here")
     args = ap.parse_args(argv)
-    stats = tag_extract(args.src, args.dst, args.stats)
+    stats = tag_extract(args.src, args.dst, args.stats, args.report_refs)
     print(json.dumps({k: stats[k] for k in ("roads", "split_ways", "new_ways", "seconds")}))
     return 0
 

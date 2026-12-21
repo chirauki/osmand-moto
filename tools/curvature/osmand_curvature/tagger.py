@@ -18,6 +18,7 @@ from .score import classify, density, to_xy
 from .split import cut_indices
 
 TAG = "osmand_curvature"
+REPORT_HW = frozenset(("trunk", "primary", "secondary", "tertiary"))
 MIN_WAY_M = 100.0
 DRIVABLE = frozenset((
     "motorway", "motorway_link", "trunk", "trunk_link", "primary", "primary_link",
@@ -46,6 +47,7 @@ class _Tagger(osmium.SimpleHandler):
         self.split_ways = 0
         self.new_ways = 0
         self.km = defaultdict(lambda: defaultdict(float))
+        self.ref_km = defaultdict(lambda: defaultdict(float))  # ref -> class -> km
         self.pending = []   # (orig_id, index, mutable.Way) of extra pieces
         self.splits = {}    # orig way id -> [piece ids in node order]
         self.flushed = False
@@ -78,6 +80,9 @@ class _Tagger(osmium.SimpleHandler):
             cls = classify(d) if length >= MIN_WAY_M else 0
             classes.append(cls)
             self.km[hw][cls] += length / 1000.0
+            ref = w.tags.get("ref")
+            if ref and hw in REPORT_HW:
+                self.ref_km[ref][cls] += length / 1000.0
         if not cuts:
             if classes[0] or TAG in w.tags:
                 self.writer.add_way(mutable.Way(
@@ -128,7 +133,7 @@ class _Tagger(osmium.SimpleHandler):
         self.writer.close()
 
 
-def tag_extract(src, dst, stats=None):
+def tag_extract(src, dst, stats=None, refs=None):
     src, dst = Path(src), Path(dst)
     t0 = time.time()
     pre = _Prepass()
@@ -162,4 +167,8 @@ def tag_extract(src, dst, stats=None):
     }
     if stats is not None:
         Path(stats).write_text(json.dumps(result, indent=2) + "\n")
+    if refs is not None:
+        Path(refs).write_text(json.dumps(
+            {ref: {str(c): round(per[c], 3) for c in range(5)}
+             for ref, per in sorted(tagger.ref_km.items())}, indent=2) + "\n")
     return result
