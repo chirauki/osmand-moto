@@ -560,11 +560,16 @@
 			<select value="0.8" t="highway" v="primary"/>
 			<select value="0.8" t="highway" v="primary_link"/>
 			<!-- el núcleo del modo curvy: secundarias y terciarias -->
-			<select value="1.15" t="highway" v="secondary"/>
+			<!--
+			  Priority multiplies the speed, so a slow road needs a bigger boost to win.
+			  Effective km/h: tertiary 45 * 1.55 = 70 > secondary 60 * 1.05 = 63 >
+			  primary 65 * 0.8 = 52; unclassified 35 * 1.3 = 45.
+			-->
+			<select value="1.05" t="highway" v="secondary"/>
 			<select value="1.0" t="highway" v="secondary_link"/>
-			<select value="1.3" t="highway" v="tertiary"/>
+			<select value="1.55" t="highway" v="tertiary"/>
 			<select value="1.0" t="highway" v="tertiary_link"/>
-			<select value="1.15" t="highway" v="unclassified"/>
+			<select value="1.3" t="highway" v="unclassified"/>
 			<select value="0.9" t="highway" v="road"/>
 			<!-- calles urbanas: rodear pueblos y ciudades -->
 			<select value="0.35" t="highway" v="residential"/>
