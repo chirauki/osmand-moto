@@ -6,7 +6,7 @@ OsmAnd plugin bundle for motorcycle riding:
   - Road: `moto_fast` (quickest, motorways welcome), `moto_touring` (avoids motorways and
     dual carriageways, national roads fine) and `moto_curvy` (Calimoto-like curvy roads).
   - Offroad: `offroad_facil` and `offroad_medio` (DMD2-like offroad easy/medium).
-- **Map style** (`rendering/DMD2-topo.render.xml`): DMD2-like topo style, day and night.
+- **Map style** (`rendering/DMD2Topo.render.xml`): DMD2-like topo style, day and night.
 - **Custom maps** (planned): OBF maps with a precomputed road curvature tag that the
   `moto_curvy` profile can reward. Distributed through the plugin's own download section.
 
@@ -28,7 +28,9 @@ Removing the plugin removes its profiles and files too.
 
     python3 scripts/build_osf.py --version v0.1.0   # writes dist/osmand-moto.osf
 
-The bundle is defined in `plugin/plugin.json`. The build checks that both XML files parse
+The bundle is defined in `plugin/plugin.json`. Every profile starts from
+`plugin/base_prefs.json` (widgets, units, voice, layers), imported from a real OsmAnd
+profile export with `scripts/import_base_profile.py Export.osf`. The build checks that both XML files parse
 and that every profile points to an existing router (OsmAnd silently deletes a routing
 file it cannot parse).
 

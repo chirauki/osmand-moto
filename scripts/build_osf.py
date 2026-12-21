@@ -9,7 +9,13 @@ installs them as part of the plugin and removes them when the plugin is removed:
 - FILE items: the routing config (subtype routing_config) and the map style
   (subtype rendering_style), stored under routing/ and rendering/ in the zip.
 - PROFILE items: one custom profile per router, derived from Motorcycle, with a
-  profile_<key>.json holding its preferences (map style, route calculation method).
+  profile_<key>.json holding its preferences: the base preferences imported from a
+  real profile export (plugin/base_prefs.json, see import_base_profile.py), then the
+  bundle defaults (map style, route calculation method), then per-profile overrides.
+
+The style file name must not contain '-' or '_': OsmAnd registers an external style
+under its file name with those characters replaced by spaces, so DMD2Topo.render.xml
+is selected with renderer=DMD2Topo.
 
 Format details come from OsmAnd's SettingsItemsFactory, PluginSettingsItem,
 FileSettingsItem and ProfileSettingsItem.
@@ -54,7 +60,12 @@ def check_routing(path: Path, routers: list) -> None:
         sys.exit(f"{path}: plugin profiles reference missing routers {missing}")
 
 
-def check_rendering(path: Path) -> None:
+def check_rendering(path: Path, renderer: str) -> None:
+    style_key = path.name[: -len(".render.xml")]
+    if "-" in style_key or "_" in style_key:
+        sys.exit(f"{path}: use a file name without '-' or '_' (OsmAnd turns them into spaces)")
+    if renderer != style_key:
+        sys.exit(f"renderer preference {renderer!r} does not match style file {path.name}")
     root = ET.parse(path).getroot()
     if root.tag != "renderingStyle":
         sys.exit(f"{path}: root element is {root.tag}, expected renderingStyle")
@@ -67,8 +78,13 @@ def build(version: str, out: Path) -> None:
     rendering = ROOT / spec["rendering"]
     routing_name = routing.name
 
+    defaults = spec["profileDefaults"]
+    base_prefs = {}
+    if defaults.get("basePrefs"):
+        base_prefs = json.loads((ROOT / defaults["basePrefs"]).read_text(encoding="utf-8"))
+
     check_routing(routing, [p["router"] for p in spec["profiles"]])
-    check_rendering(rendering)
+    check_rendering(rendering, defaults["prefs"]["renderer"])
 
     items = [{
         "type": "PLUGIN",
@@ -83,9 +99,9 @@ def build(version: str, out: Path) -> None:
         items.append({"type": "FILE", "pluginId": plugin_id, "file": rel, "subtype": subtype})
         files[rel] = (ROOT / rel).read_bytes()
 
-    defaults = spec["profileDefaults"]
     for order, p in enumerate(spec["profiles"], start=PROFILE_ORDER_START):
-        app_mode = {
+        app_mode = dict(defaults.get("appMode", {}))
+        app_mode.update({
             "stringKey": p["key"],
             "userProfileName": p["name"],
             "parent": defaults["parent"],
@@ -94,10 +110,10 @@ def build(version: str, out: Path) -> None:
             "routingProfile": f"{routing_name}/{p['router']}",
             "routeService": "OSMAND",
             "order": order,
-        }
+        })
         prefs_file = f"profile_{p['key']}.json"
         items.append({"type": "PROFILE", "pluginId": plugin_id, "file": prefs_file, "appMode": app_mode})
-        prefs = dict(defaults["prefs"], **p.get("prefs", {}))
+        prefs = {**base_prefs, **defaults["prefs"], **p.get("prefs", {})}
         files[prefs_file] = json.dumps(prefs, ensure_ascii=False, indent=2).encode("utf-8")
 
     manifest = {"version": OSF_FORMAT_VERSION, "items": items}

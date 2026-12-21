@@ -9,11 +9,18 @@
     "es": "Perfiles de moto: rápido, touring (sin autopistas) y curvy para carretera; fácil y medio para offroad. Incluye el estilo de mapa DMD2 Topo."
   },
   "routing": "routing/moto_curvy_offroad.xml",
-  "rendering": "rendering/DMD2-topo.render.xml",
+  "rendering": "rendering/DMD2Topo.render.xml",
   "profileDefaults": {
     "parent": "motorcycle",
+    "appMode": {
+      "locIcon": "CAR",
+      "navIcon": "MOVEMENT_DEFAULT",
+      "locIconSize": 1,
+      "navIconSize": 1
+    },
+    "basePrefs": "plugin/base_prefs.json",
     "prefs": {
-      "renderer": "DMD2 topo",
+      "renderer": "DMD2Topo",
       "route_calculation_method": "STANDARD_ONLY"
     }
   },
