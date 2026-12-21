@@ -42,6 +42,9 @@ elif args[:2] == ["release", "upload"]:
 elif args[:2] == ["release", "delete"]:
     assert "--cleanup-tag" in args and "--yes" in args
     shutil.rmtree(rels / args[2])
+elif args[:3] == ["api", "-X", "POST"]:
+    assert args[3] == "repos/o/r/pages/builds"
+    sys.exit(int(os.environ.get("FAKE_PAGES_EXIT", "0")))
 elif args[0] == "api":
     tags = sorted(p.name for p in rels.iterdir())
     if "--jq" in args:
@@ -88,6 +91,8 @@ class Env:
         subprocess.run(["git", "init", "-q", "--bare", str(self.origin)], check=True)
         subprocess.run(["git", "init", "-q", str(self.repo)], check=True)
         git(self.repo, "remote", "add", "origin", str(self.origin))
+        git(self.repo, "config", "user.name", "Owner")
+        git(self.repo, "config", "user.email", "owner@example.org")
         for s in ("publish_maps.sh", "publish_local.sh", "make_index.py", "check_extract_changed.py"):
             shutil.copy(ROOT / "scripts" / s, self.repo / "scripts" / s)
         shutil.copy(ROOT / "maps/regions.json", self.repo / "maps")
@@ -100,6 +105,9 @@ class Env:
                     "FAKE_GH_STATE": str(self.state), "FAKE_MAPS": str(self.maps),
                     "GITHUB_REPOSITORY": "o/r", "PYTHON": sys.executable, "MC_HOME": str(tmp),
                     "UPLOAD_RETRY_DELAY": "0"}
+        for k in list(self.env):  # these tests may themselves run in Actions
+            if k == "GITHUB_ACTIONS" or k.startswith(("GIT_AUTHOR_", "GIT_COMMITTER_")):
+                del self.env[k]
 
     def run(self, script, *args, **env):
         return subprocess.run(["/bin/bash", str(self.repo / "scripts" / script), *map(str, args)],
@@ -137,7 +145,6 @@ def test_publish_creates_release_index_and_orphan_branch(e):
         "Andorra_europe_moto.obf.zip", "Andorra_europe_moto.json"}
     assert [i["filename"] for i in e.index()["items"]] == ["Andorra_europe_moto.obf.zip"]
     assert git(e.origin, "ls-tree", "--name-only", "gh-pages").split() == [".nojekyll", "maps.json"]
-    assert git(e.origin, "log", "--format=%an", "gh-pages").split() == ["github-actions[bot]"]
 
 
 def test_subset_rerun_reuses_release_and_keeps_history_and_other_files(e):
@@ -189,6 +196,47 @@ def test_no_prune_when_the_index_cannot_be_published(e):
     hook.chmod(0o755)
     assert e.run("publish_maps.sh", e.maps).returncode != 0
     assert not any(c.startswith("release delete") for c in e.calls())
+
+
+def test_on_the_mac_uses_own_identity_and_requests_no_pages_build(e):
+    add_map(e.maps, "andorra_europe")
+    r = e.run("publish_maps.sh", e.maps)
+    assert r.returncode == 0, r.stderr
+    assert git(e.origin, "log", "--format=%an/%cn", "gh-pages").strip() == "Owner/Owner"
+    assert not any("pages/builds" in c for c in e.calls())
+    assert "::" not in r.stdout + r.stderr
+
+
+@pytest.mark.parametrize("pages_exit", ["0", "1"])
+def test_in_actions_uses_bot_and_requests_pages_build_before_pruning(e, pages_exit):
+    for tag in ("maps-2026-10", "maps-2026-11"):
+        (e.rels / tag).mkdir()
+    add_map(e.maps, "andorra_europe")
+    r = e.run("publish_maps.sh", e.maps, GITHUB_ACTIONS="true", FAKE_PAGES_EXIT=pages_exit)
+    assert r.returncode == 0, r.stderr
+    bot = "github-actions[bot]"
+    assert git(e.origin, "log", "--format=%an/%cn", "gh-pages").strip() == f"{bot}/{bot}"
+    calls = e.calls()
+    build = calls.index("api -X POST repos/o/r/pages/builds")
+    assert build < calls.index("release delete maps-2026-10 --repo o/r --cleanup-tag --yes")
+    assert ("::warning::could not request a GitHub Pages build" in r.stdout) == (pages_exit == "1")
+
+
+def workflow_step(name):
+    text = (ROOT / ".github/workflows/maps.yml").read_text(encoding="utf-8")
+    return re.search(rf"- name: {name}\n(.*?)(?=\n      - |\n  \w|\Z)", text, re.S).group(1)
+
+
+def test_map_artifacts_outlive_a_late_rerun():
+    assert int(re.search(r"retention-days: (\d+)", workflow_step("Upload map")).group(1)) >= 7
+
+
+def test_publish_step_fails_without_maps(tmp_path):
+    script = workflow_step("Publish").split("run: |\n", 1)[1]
+    r = subprocess.run(["/bin/bash", "-eo", "pipefail", "-c", script], cwd=tmp_path,
+                       capture_output=True, text=True)
+    assert r.returncode == 1
+    assert "::error::" in r.stdout
 
 
 @pytest.mark.parametrize("case", ["empty", "size", "nozip"])

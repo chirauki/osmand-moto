@@ -12,6 +12,7 @@ Usage: make_index.py --repo OWNER/REPO [--out maps.json]
 import argparse
 import datetime
 import json
+import os
 import re
 import subprocess
 import sys
@@ -79,7 +80,9 @@ def build_index(regions: list, releases: list) -> dict:
         else:
             missing.append(region["id"])
     if missing:
-        print(f"warning: no map found for {len(missing)} region(s): {', '.join(missing)}",
+        # In GitHub Actions, "::warning::" also shows the message on the run page.
+        prefix = "::warning::" if os.environ.get("GITHUB_ACTIONS") else "warning: "
+        print(f"{prefix}no map found for {len(missing)} region(s): {', '.join(missing)}",
               file=sys.stderr)
     generated = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     return {"generated": generated, "items": items}

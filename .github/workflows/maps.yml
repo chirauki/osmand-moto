@@ -206,7 +206,7 @@ jobs:
             build/${{ matrix.region }}/out/*.json
           if-no-files-found: error
           compression-level: 0
-          retention-days: 1
+          retention-days: 7  # so "Re-run failed jobs" can still publish days later
           overwrite: true
 
   # Runs even if some regions failed (the run as a whole still shows as failed), but not if the
@@ -218,6 +218,7 @@ jobs:
     timeout-minutes: 120
     permissions:
       contents: write
+      pages: write  # to request a Pages build
     steps:
       - uses: actions/checkout@v4
 
@@ -232,7 +233,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ -z "$(ls -A maps-out 2>/dev/null)" ]; then
-            echo "::warning::no region was built; nothing to publish"
-            exit 0
+            echo "::error::no map artifacts (every build failed, or they expired: re-run all jobs)"
+            exit 1
           fi
           scripts/publish_maps.sh maps-out

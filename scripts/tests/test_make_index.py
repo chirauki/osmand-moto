@@ -62,6 +62,17 @@ def test_region_missing_everywhere_is_omitted_and_reported(capsys):
     assert "portugal_europe" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("actions", [True, False])
+def test_missing_regions_are_annotated_only_in_actions(capsys, monkeypatch, actions):
+    if actions:
+        monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    else:
+        monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    make_index.build_index(REGIONS, [release("maps-2026-12", both("Andorra_europe"))])
+    line = next(x for x in capsys.readouterr().err.splitlines() if "portugal_europe" in x)
+    assert line.startswith("::warning::" if actions else "warning: ")
+
+
 def test_ignores_drafts_and_other_tags_and_sorts_by_tag():
     rels = [
         release("v1.2.3", both("Andorra_europe")),

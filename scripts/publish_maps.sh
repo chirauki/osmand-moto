@@ -10,6 +10,7 @@
 #
 # Env:
 #   GITHUB_REPOSITORY    OWNER/REPO (default: the repository of the current checkout)
+#   GITHUB_ACTIONS       set in CI: commit as github-actions[bot] and request a Pages build
 #   PYTHON               default <repo>/.venv/bin/python, else python3
 #   UPLOAD_RETRY_DELAY   seconds between upload attempts, default 20
 #
@@ -72,9 +73,11 @@ done < "$TMP/maps"
 # ---- 3. index on gh-pages, built with a temporary git index (no checkout needed) ----
 "$PYTHON" "$ROOT/scripts/make_index.py" --repo "$REPO" --out "$TMP/maps.json"
 export GIT_INDEX_FILE=$TMP/index
-export GIT_AUTHOR_NAME="github-actions[bot]" GIT_COMMITTER_NAME="github-actions[bot]"
-export GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
-export GIT_COMMITTER_EMAIL=$GIT_AUTHOR_EMAIL
+if [ -n "${GITHUB_ACTIONS:-}" ]; then  # elsewhere: the configured git identity
+  export GIT_AUTHOR_NAME="github-actions[bot]" GIT_COMMITTER_NAME="github-actions[bot]"
+  export GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
+  export GIT_COMMITTER_EMAIL=$GIT_AUTHOR_EMAIL
+fi
 rc=0
 git ls-remote --exit-code --heads origin refs/heads/gh-pages >/dev/null || rc=$?
 MSG="Update map index"
@@ -97,6 +100,12 @@ else
 fi
 git push -q origin "$COMMIT:refs/heads/gh-pages"
 log "index published"
+
+# A push made with the workflow's GITHUB_TOKEN does not trigger a Pages build: ask for one.
+if [ -n "${GITHUB_ACTIONS:-}" ]; then
+  gh api -X POST "repos/$REPO/pages/builds" >/dev/null \
+    || echo "::warning::could not request a GitHub Pages build (is Pages enabled?); maps and index are published"
+fi
 
 # ---- 4. keep the two newest map releases (the ones make_index.py reads) ----
 gh api --paginate "repos/$REPO/releases?per_page=100" \
