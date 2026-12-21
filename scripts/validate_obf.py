@@ -67,10 +67,10 @@ def size_within(size, official, tol=TOLERANCE):
     return abs(size - official) <= tol * official
 
 
-def inspect_counts(mc_home, obf):
+def inspect_counts(mc_home, obf, cwd):
     cmd = ["bash", str(Path(mc_home) / "inspector.sh"), "-vrouting", "-vroutingdetail", str(obf)]
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                         text=True, encoding="utf-8", errors="replace")
+                         text=True, encoding="utf-8", errors="replace", cwd=cwd)  # MapCreator drops regions.ocbf in cwd
     counts = count_tags(p.stdout)  # streamed: the output is huge
     if p.wait() != 0:
         raise RuntimeError("inspector.sh failed")
@@ -98,7 +98,7 @@ def smoke_route(mc_home, obf, smoke, work):
     cmd = ["java", "-Xmx4g", "-cp", cp, "RouteCompare",
            str(ROOT / "routing/moto_curvy_offroad.xml"), str(obf),
            f"{smoke[0]},{smoke[1]}", f"{smoke[2]},{smoke[3]}", str(work / "route"), PROFILE]
-    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    r = subprocess.run(cmd, cwd=work, capture_output=True, text=True, encoding="utf-8", errors="replace")
     out = r.stdout + r.stderr
     ok = r.returncode == 0 and SUCCESS_RE.search(r.stdout) is not None
     return ok, out
@@ -123,7 +123,11 @@ def main(argv=None):
     region = regions[a.region_id]
     problems = []
 
-    counts = inspect_counts(a.mc_home, a.obf)
+    work = a.work or Path(tempfile.mkdtemp(prefix="validate_obf_"))
+    work.mkdir(parents=True, exist_ok=True)
+    work = work.resolve()
+    obf = a.obf.resolve()
+    counts = inspect_counts(a.mc_home, obf, work)
     print(f"osmand_curvature roads per class: {counts}")
     if a.write_counts:
         a.write_counts.write_text(json.dumps(counts) + "\n")
@@ -131,7 +135,7 @@ def main(argv=None):
     if missing:
         problems.append(f"no roads tagged osmand_curvature={','.join(missing)}")
 
-    size = a.obf.stat().st_size
+    size = obf.stat().st_size
     official = official_content_size(fetch_catalog(), a.region_id)
     if official is None:
         problems.append(f"{official_name(a.region_id)} not found in the official catalog")
@@ -140,9 +144,7 @@ def main(argv=None):
         if not size_within(size, official):
             problems.append(f"size {size} outside +-{TOLERANCE:.0%} of official {official}")
 
-    work = a.work or Path(tempfile.mkdtemp(prefix="validate_obf_"))
-    work.mkdir(parents=True, exist_ok=True)
-    ok, out = smoke_route(a.mc_home, a.obf, region["smoke"], work)
+    ok, out = smoke_route(a.mc_home, obf, region["smoke"], work)
     print(next((l for l in out.splitlines() if "== " + PROFILE in l), "(no route summary)"))
     if not ok:
         problems.append("smoke route with " + PROFILE + " failed:\n" + out[-1500:])
