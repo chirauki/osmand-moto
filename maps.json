@@ -1,0 +1,17 @@
+{
+  "generated": "2026-12-21T22:22:21Z",
+  "items": [
+    {
+      "filename": "Andorra_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/Andorra_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 4871778,
+      "contentSize": 8617525,
+      "name": {
+        "": "Andorra",
+        "es": "Andorra"
+      },
+      "type": "map"
+    }
+  ]
+}
