@@ -22,7 +22,23 @@ and open it with OsmAnd. It installs the "Moto routing (osmand-moto)" plugin wit
 - route calculation method set to Standard (OsmAnd's fast HH shortcuts are precomputed
   for the car profile and ignore these profiles' priorities).
 
-Removing the plugin removes its profiles and files too.
+Works on OsmAnd for Android and iOS (tested on OsmAnd iOS 5.4.8).
+
+## Uninstall
+
+Removing the plugin does not undo everything it installed:
+
+- **Profiles** (Android and iOS): OsmAnd only disables them. They stay in
+  Settings › Profiles and come back if you install the plugin again. Delete the five
+  "Moto …" profiles there if you no longer want them.
+- **Routing config and map style** (iOS only): OsmAnd iOS copies them straight into
+  its `routing` and `rendering` folders, outside the plugin's own folder, so they stay
+  after the plugin is removed. In the Files app, under OsmAnd Maps, delete
+  `routing/moto_curvy_offroad.xml` and `rendering/DMD2Topo.render.xml`. Only delete the
+  routing file if no other profile uses it. Android keeps both files in the plugin's
+  folder and deletes them with the plugin.
+
+Before removing the plugin, switch to a profile that is not one of its own.
 
 ## Build and release
 
