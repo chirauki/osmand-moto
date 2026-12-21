@@ -1,8 +1,12 @@
 name: Release plugin bundle
 
 # Build the OsmAnd plugin bundle and attach it to a GitHub release when a version tag
-# (vMAJOR.MINOR.PATCH) is pushed. The asset keeps a fixed name, so the latest bundle is
-# always at https://github.com/<owner>/<repo>/releases/latest/download/osmand-moto.osf
+# (vMAJOR.MINOR.PATCH) is pushed. Each release carries the same bundle twice:
+# - osmand-moto-<tag>.osf, so users can tell which version they downloaded;
+# - osmand-moto.osf, a fixed name, so the latest bundle is always at
+#   https://github.com/<owner>/<repo>/releases/latest/download/osmand-moto.osf
+# OsmAnd ignores the file name (it only checks the .osf extension) and identifies the
+# plugin by its pluginId, so both files install and update the same plugin.
 
 on:
   push:
@@ -23,12 +27,14 @@ jobs:
           python-version: "3.12"
 
       - name: Build bundle
-        run: python3 -I scripts/build_osf.py --version "${GITHUB_REF_NAME}" --out dist/osmand-moto.osf
+        run: |
+          python3 -I scripts/build_osf.py --version "${GITHUB_REF_NAME}" --out "dist/osmand-moto-${GITHUB_REF_NAME}.osf"
+          cp "dist/osmand-moto-${GITHUB_REF_NAME}.osf" dist/osmand-moto.osf
 
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" dist/osmand-moto.osf \
+          gh release create "${GITHUB_REF_NAME}" "dist/osmand-moto-${GITHUB_REF_NAME}.osf" dist/osmand-moto.osf \
             --title "osmand-moto ${GITHUB_REF_NAME}" \
             --generate-notes

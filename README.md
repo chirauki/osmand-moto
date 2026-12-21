@@ -33,7 +33,10 @@ and that every profile points to an existing router (OsmAnd silently deletes a r
 file it cannot parse).
 
 Pushing a tag `vMAJOR.MINOR.PATCH` runs `.github/workflows/release.yml`, which builds the
-bundle and attaches it to a GitHub release. The plugin version is derived from the tag.
+bundle and attaches it to a GitHub release twice: as `osmand-moto-<tag>.osf` and as
+`osmand-moto.osf` (fixed name for the "latest" download link). OsmAnd ignores the file
+name and identifies the plugin by its id, so installing either one replaces any earlier
+version. The plugin version is derived from the tag.
 
 ## Layout
 
