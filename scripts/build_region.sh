@@ -98,31 +98,13 @@ RT=$WORK/rendering_types.xml
 
 # ---- 4. wiki databases ----
 WIKI_STATUS=skipped
-fetch_wiki() { # fetch_wiki <url-or-path> -> echoes local path
-  local v=$1 dest
-  case "$v" in
-    http://*|https://*)
-      dest=$WIKI_CACHE/$(basename "${v%%\?*}")
-      mkdir -p "$WIKI_CACHE"
-      if [ -s "$dest" ]; then
-        echo "[build_region $ID] wiki: cached $dest" >&2
-      else
-        echo "[build_region $ID] wiki: downloading $v -> $dest" >&2
-        curl -fL -C - --retry 3 -sS -o "$dest.part" "$v"
-        mv "$dest.part" "$dest"
-      fi
-      echo "$dest";;
-    *)
-      [ -s "$v" ] || { echo "error: wiki database $v not found" >&2; return 1; }
-      echo "$v";;
-  esac
-}
+# scripts/fetch_wiki.sh is a script, not a function: set -e does not apply inside $(...).
 if [ -n "${SKIP_WIKI:-}" ]; then
   log "WIKI SKIPPED (SKIP_WIKI set): wikidata/wikipedia tags will not be completed"
   unset WIKIDATA_MAPPING_URL WIKIRANKING_MAPPING_URL
 else
-  WIKIDATA_MAPPING_URL=$(fetch_wiki "$WIKIDATA_MAPPING_URL")
-  WIKIRANKING_MAPPING_URL=$(fetch_wiki "$WIKIRANKING_MAPPING_URL")
+  WIKIDATA_MAPPING_URL=$("$ROOT/scripts/fetch_wiki.sh" "$WIKIDATA_MAPPING_URL" "$WIKI_CACHE")
+  WIKIRANKING_MAPPING_URL=$("$ROOT/scripts/fetch_wiki.sh" "$WIKIRANKING_MAPPING_URL" "$WIKI_CACHE")
   export WIKIDATA_MAPPING_URL WIKIRANKING_MAPPING_URL
   WIKI_STATUS=configured
 fi
