@@ -20,7 +20,7 @@ Each row is a single run. 6g fails and 8g works, so the default is the smallest 
 
 "Job" is the whole build job (checkout, setup, MapCreator download, build, upload), in minutes.
 "Generate" is the MapCreator step only. Peak RSS is the largest of the download, tag and generate steps.
-Portugal produced no metadata in CI; its row is the failed job.
+Portugal, generated whole, produced no metadata in CI; its row is the failed job.
 
 | Region | Job (min) | Generate (s) | Peak RSS (MB) | Zip (MB) | OBF (MB) | Runner |
 |---|---:|---:|---:|---:|---:|---|
@@ -100,7 +100,15 @@ Compared with the map generated whole at 16g:
   list other towns.
 - `merge-index --poi` must not be used: it assigned the wrong towns to about 700,000 POIs. With neither
   `--poi` nor `--address`, merge-index rebuilds both.
-- Not measured yet: the time in CI, and the app with two POI sections in one file.
+- Not tested yet: the app with two POI sections in one file.
+
+In CI (run 51101207475, 2026-12-22) the whole workflow took 53 min and the map passed validation:
+
+| Job | Job (min) | Generate or merge (s) | Peak RSS (MB) |
+|---|---:|---:|---:|
+| north | 26 | 1134 | 10925 |
+| south | 48 | 2322 | 10958 |
+| merge and validate | 2 | 42 | 3657 |
 
 ## Validation
 
