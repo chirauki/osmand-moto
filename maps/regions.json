@@ -343,14 +343,40 @@
    "": "Portugal",
    "es": "Portugal"
   },
-  "runner": "local",
+  "runner": "github",
   "smoke": [
-   38.7223,
-   -9.1393,
-   39.2362,
-   -8.6859
+   40.2056,
+   -8.4196,
+   40.6405,
+   -8.6538
   ],
-  "java_heap": "16g"
+  "split": {
+   "admin_level": "6",
+   "parts": {
+    "north": [
+     "Viana do Castelo",
+     "Braga",
+     "Porto",
+     "Vila Real",
+     "Bragança",
+     "Aveiro",
+     "Viseu",
+     "Guarda"
+    ],
+    "south": [
+     "Coimbra",
+     "Leiria",
+     "Castelo Branco",
+     "Santarém",
+     "Lisboa",
+     "Setúbal",
+     "Portalegre",
+     "Évora",
+     "Beja",
+     "Faro"
+    ]
+   }
+  }
  },
  {
   "id": "andorra_europe",

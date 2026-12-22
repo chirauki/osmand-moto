@@ -1,2 +1,4 @@
+numpy==2.5.5
 osmium==4.4.0
 pytest
+shapely==2.2.0

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build one region on the Mac and publish it: for regions with runner "local" in
-# maps/regions.json, or to replace a region that failed in the maps workflow.
+# maps/regions.json, or to replace a region that failed in the maps workflow. A region with "split"
+# is built in parts and merged, as in the workflow (see build_region.sh).
 #
 # usage: MC_HOME=<OsmAndMapCreator dir> publish_local.sh <region-id>
 #

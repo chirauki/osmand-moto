@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Choose the regions the maps workflow builds. Prints `regions=[...]` for $GITHUB_OUTPUT.
+"""Choose what the maps workflow builds. Prints two lines for $GITHUB_OUTPUT:
+
+builds=[{"name": ..., "region": ..., "part": ...}, ...]   one job each; "part" is empty for a whole region
+split=[id, ...]                                           regions whose parts must be merged afterwards
 
 Usage: select_regions.py [--regions id,id,...]     (empty = every region with runner "github")
 
@@ -29,19 +32,30 @@ def select(regions: list, wanted: str) -> tuple:
     return build, local
 
 
+def jobs(regions: list, build: list) -> tuple:
+    """(build jobs, regions to merge): a region with "split" gets one job per part."""
+    parts = {r["id"]: list(r.get("split", {}).get("parts", {})) for r in regions}
+    builds = [{"name": f"{i}-{p}" if p else i, "region": i, "part": p}
+              for i in build for p in parts[i] or [""]]
+    return builds, [i for i in build if parts[i]]
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--regions", default="", help="comma-separated region ids")
     ap.add_argument("--file", type=Path, default=REGIONS_FILE)
     args = ap.parse_args(argv)
     try:
-        build, local = select(json.loads(args.file.read_text(encoding="utf-8")), args.regions)
+        regions = json.loads(args.file.read_text(encoding="utf-8"))
+        build, local = select(regions, args.regions)
     except ValueError as err:
         sys.exit(f"error: {err}")
     if local:
         print(f"::notice::not built in CI (runner \"local\"): {', '.join(local)}. "
               "Build them on the Mac with scripts/publish_local.sh", file=sys.stderr)
-    print(f"regions={json.dumps(build)}")
+    builds, split = jobs(regions, build)
+    print(f"builds={json.dumps(builds)}")
+    print(f"split={json.dumps(split)}")
 
 
 if __name__ == "__main__":

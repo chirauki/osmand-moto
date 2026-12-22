@@ -51,7 +51,7 @@ Portugal produced no metadata in CI; its row is the failed job.
 | france_occitania_ariege_europe | 4 | 88 | 3934 | 29 | 47 | GitHub (run 50967729671) |
 | andorra_europe | 3 | 37 | 1229 | 5 | 9 | GitHub (run 50912117849) |
 | portugal_europe | 332 (failure, step limit) | n/a | n/a | n/a | n/a | GitHub (run 50913631832) |
-| portugal_europe (local, 16g) | n/a | 4915 | 15473 | 601 | 1163 | Mac, `runner: "local"` |
+| portugal_europe (local, 16g, whole) | n/a | 4915 | 15473 | 601 | 1163 | Mac |
 
 Catalunya took 2234 s to generate in CI at 10g and 2823 s locally at 8g.
 
@@ -70,10 +70,37 @@ build was 90.7 GB, so disk is not the constraint. Local Catalunya needed 12330 M
 - The slowdown at 10g is probably heap pressure (garbage collection near the heap limit), but this was not
   proven. Heap and machine both changed between the two runs, and the Mac is not simply faster: on Catalunya it
   was slower than CI (generate 2823 s at 8g vs 2234 s in CI at 10g). No run at 16g was done on a GitHub runner.
-- Decision: `portugal_europe` is `runner: "local"` with `"java_heap": "16g"`, built with `publish_local.sh`.
+- First decision, now replaced: build it on the Mac at 16g. Since then it is built in two parts (next section).
 - The local validation failed only on the smoke route: Lisboa-Porto, over 270 km apart, exceeded the router's
   2048 MB limit with `moto_curvy`. The map itself was fine. The smoke pair is now Lisboa-Santarem
-  (38.7223, -9.1393 to 39.2362, -8.6859): 82.1 km, routed in 4 s.
+  (38.7223, -9.1393 to 39.2362, -8.6859): 82.1 km, routed in 4 s. With the split, it became Coimbra-Aveiro,
+  which crosses the cut.
+
+## Portugal in two parts
+
+`"split"` in `maps/regions.json` cuts the extract along district borders into north and south
+(`scripts/split_extract.py`). Each part is generated on its own at the default 10g heap, and
+`merge-index --address` joins them. Measured on the Mac on 2026-12-22 with
+`build_region.sh portugal_europe`, both parts running at the same time (96 min in all, tagging, validation and
+packaging included):
+
+| Step | Time (s) | Peak RSS (MB) | OBF (MB) |
+|---|---:|---:|---:|
+| Tag | 340 | 2335 | n/a |
+| Cut | 145 | 4545 | n/a |
+| Generate north | 4215 | 9703 | 460 |
+| Generate south | 5148 | 10767 | 701 |
+| Merge | 75 | 3386 | 1165 |
+
+Compared with the map generated whole at 16g:
+
+- Roads: same set. 18 routes (6 pairs, 4 of them across the cut, with 3 profiles): identical GPX.
+- Addresses: 112 of 425,775 streets missing and 122 extra, mostly in towns near the cut. Three towns whose name exists in both parts (Madalena, Olival, Nogueira do Cravo) get the suffix " (Europe)".
+- POIs: 736 of 1,153,712 ids missing; the ones looked at (in an earlier run) were points of walking and cycling routes. 580 POIs
+  list other towns.
+- `merge-index --poi` must not be used: it assigned the wrong towns to about 700,000 POIs. With neither
+  `--poi` nor `--address`, merge-index rebuilds both.
+- Not measured yet: the time in CI, and the app with two POI sections in one file.
 
 ## Validation
 

@@ -3,7 +3,11 @@ name: Curvature maps
 # Build the curvature-tagged OsmAnd maps and publish them as assets of a maps-YYYY-MM release
 # (YYYY-MM = month of the OSM extract), plus the index the plugin reads from GitHub Pages.
 #
-# check -> matrix -> prepare -> build (one job per region) -> publish
+# check -> matrix -> prepare -> build (one job per region) -> merge (split regions) -> publish
+#
+# A region with "split" in maps/regions.json is too big for one runner: it gets one build job per
+# part, in parallel, and a merge job that joins the parts and validates the result. The same
+# scripts/build_region.sh does all of it in one go on the Mac.
 #
 # OsmAnd publishes extracts monthly, at times a few days late: hence three scheduled runs. A
 # scheduled run does nothing if the extract is the one already released; a manual run always
@@ -54,7 +58,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
-      regions: ${{ steps.select.outputs.regions }}
+      builds: ${{ steps.select.outputs.builds }}
+      split: ${{ steps.select.outputs.split }}
     steps:
       - uses: actions/checkout@v4
       - id: select
@@ -112,16 +117,17 @@ jobs:
           key: ${{ env.WIKI_KEY }}
 
   build:
-    name: build ${{ matrix.region }}
+    name: build ${{ matrix.name }}
     needs: [check, matrix, prepare]
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
       fail-fast: false
       matrix:
-        region: ${{ fromJSON(needs.matrix.outputs.regions) }}
+        include: ${{ fromJSON(needs.matrix.outputs.builds) }}
     env:
       REGION: ${{ matrix.region }}
+      PART: ${{ matrix.part }}  # empty: the whole region
     steps:
       - name: Free disk space
         run: |
@@ -165,16 +171,16 @@ jobs:
           key: wiki-${{ needs.check.outputs.month }}
           fail-on-cache-miss: true
 
-      # Includes validation (validate_obf.py). The step times out before the job does: the job
+      # Includes validation (validate_obf.py), except for parts: the merge job validates. The step times out before the job does: the job
       # then fails, rather than being cancelled, and the logs are still uploaded.
-      - name: Build and validate
+      - name: Build
         timeout-minutes: 330
         run: |
           mkdir -p "build/$REGION"
           ( while sleep 15; do df --output=avail -BM . | tail -n 1; done > "build/$REGION/disk_avail.log" ) &
           sampler=$!
           trap 'kill "$sampler"' EXIT
-          scripts/build_region.sh "$REGION" "build/$REGION"
+          scripts/build_region.sh "$REGION" "build/$REGION" ${PART:+--part "$PART"}
 
       - name: Disk usage
         if: always()
@@ -188,10 +194,92 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          name: log-${{ matrix.name }}
+          path: |
+            build/${{ matrix.region }}/generate-obf*.log
+            build/${{ matrix.region }}/disk_avail.log
+            build/${{ matrix.region }}/meta/
+            build/${{ matrix.region }}/out/*.json
+          retention-days: 30
+          overwrite: true
+
+      - name: Upload part
+        if: matrix.part != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.name }}
+          path: build/${{ matrix.region }}/parts/
+          if-no-files-found: error
+          compression-level: 1  # an OBF compresses to about half
+          retention-days: 7
+          overwrite: true
+
+      - name: Upload map
+        if: matrix.part == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: map-${{ matrix.region }}
+          path: |
+            build/${{ matrix.region }}/out/*.obf.zip
+            build/${{ matrix.region }}/out/*.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7  # so "Re-run failed jobs" can still publish days later
+          overwrite: true
+
+  # Runs even if some build failed: only the regions with a missing part fail here.
+  merge:
+    name: merge ${{ matrix.region }}
+    needs: [matrix, build]
+    if: ${{ !cancelled() && needs.build.result != 'skipped' && needs.matrix.outputs.split != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        region: ${{ fromJSON(needs.matrix.outputs.split) }}
+    env:
+      REGION: ${{ matrix.region }}
+    steps:
+      - name: Install GNU time
+        run: |
+          [ -x /usr/bin/time ] || { sudo apt-get update -q; sudo apt-get install -yq time; }
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: mapcreator
+
+      - name: Unpack OsmAndMapCreator
+        run: |
+          unzip -q mapcreator.zip -d "$RUNNER_TEMP/mapcreator"
+          rm mapcreator.zip
+          echo "MC_HOME=$RUNNER_TEMP/mapcreator" >> "$GITHUB_ENV"
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-${{ matrix.region }}-*
+          path: build/${{ matrix.region }}/parts
+          merge-multiple: true
+
+      - name: Merge and validate
+        timeout-minutes: 80
+        run: |
+          scripts/build_region.sh "$REGION" "build/$REGION" --merge
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
           name: log-${{ matrix.region }}
           path: |
-            build/${{ matrix.region }}/generate-obf.log
-            build/${{ matrix.region }}/disk_avail.log
+            build/${{ matrix.region }}/merge.log
             build/${{ matrix.region }}/meta/
             build/${{ matrix.region }}/out/*.json
           retention-days: 30
@@ -206,13 +294,13 @@ jobs:
             build/${{ matrix.region }}/out/*.json
           if-no-files-found: error
           compression-level: 0
-          retention-days: 7  # so "Re-run failed jobs" can still publish days later
+          retention-days: 7
           overwrite: true
 
   # Runs even if some regions failed (the run as a whole still shows as failed), but not if the
   # builds never started: extract unchanged, bad input, or prepare failed.
   publish:
-    needs: build
+    needs: [build, merge]
     if: ${{ !cancelled() && needs.build.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120

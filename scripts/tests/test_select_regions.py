@@ -39,12 +39,25 @@ def test_nothing_to_build_fails():
         sr.select(REGIONS, "portugal_europe")
 
 
+def test_split_region_gets_one_job_per_part():
+    regions = [{"id": "a", "runner": "github"},
+               {"id": "b", "runner": "github", "split": {"parts": {"north": ["N"], "south": ["S"]}}}]
+    assert sr.jobs(regions, ["a", "b"]) == ([
+        {"name": "a", "region": "a", "part": ""},
+        {"name": "b-north", "region": "b", "part": "north"},
+        {"name": "b-south", "region": "b", "part": "south"}], ["b"])
+    assert sr.jobs(regions, ["a"]) == ([{"name": "a", "region": "a", "part": ""}], [])
+
+
 def test_main_prints_one_json_line_and_notes_local_on_stderr(tmp_path, capsys):
     f = tmp_path / "regions.json"
     f.write_text(json.dumps(REGIONS))
     sr.main(["--regions", "", "--file", str(f)])
     out, err = capsys.readouterr()
-    assert out == 'regions=["andorra_europe", "spain_madrid_europe"]\n'
+    assert out == (
+        'builds=[{"name": "andorra_europe", "region": "andorra_europe", "part": ""}, '
+        '{"name": "spain_madrid_europe", "region": "spain_madrid_europe", "part": ""}]\n'
+        'split=[]\n')
     assert "portugal_europe" in err and "publish_local.sh" in err
 
 

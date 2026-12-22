@@ -1,5 +1,6 @@
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -53,14 +54,26 @@ def test_smoke_pairs_stay_within_router_limit():
         assert km(*r["smoke"]) <= 180, (r["id"], km(*r["smoke"]))
 
 
-def test_portugal_is_local_with_big_heap():
+def test_split_config():
+    split = {r["id"]: r["split"] for r in REGIONS if "split" in r}
+    assert set(split) == {"portugal_europe"}
+    for s in split.values():
+        assert re.fullmatch(r"\d+", s["admin_level"])
+        assert len(s["parts"]) >= 2
+        assert all(re.fullmatch(r"[a-z]+", p) for p in s["parts"])   # used in paths and job names
+        names = [n for part in s["parts"].values() for n in part]
+        assert len(names) == len(set(names))
+    assert sum(map(len, split["portugal_europe"]["parts"].values())) == 18   # mainland districts
+
+
+def test_portugal_smoke_route_crosses_the_cut():
+    # Coimbra (south) to Aveiro (north): the validation of the merged map covers the seam.
     pt = next(r for r in REGIONS if r["id"] == "portugal_europe")
-    assert pt["runner"] == "local"
-    assert pt["java_heap"] == "16g"
+    assert pt["smoke"] == [40.2056, -8.4196, 40.6405, -8.6538]
+    assert "Coimbra" in pt["split"]["parts"]["south"] and "Aveiro" in pt["split"]["parts"]["north"]
 
 
 def test_java_heap_format():
-    import re
     for r in REGIONS:
         if "java_heap" in r:
             assert re.fullmatch(r"\d+g", r["java_heap"]), r["id"]
@@ -91,6 +104,5 @@ def _heap_reported(region, env_heap, tmp_path):
 
 
 def test_heap_selection(tmp_path):
-    assert _heap_reported("portugal_europe", None, tmp_path).endswith("java heap 16g")
     assert _heap_reported("andorra_europe", None, tmp_path).endswith("java heap 10g")
-    assert _heap_reported("portugal_europe", "7g", tmp_path).endswith("java heap 7g")
+    assert _heap_reported("andorra_europe", "7g", tmp_path).endswith("java heap 7g")
