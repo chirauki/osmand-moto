@@ -45,3 +45,59 @@ def test_smoke_distance():
         assert d >= r.get("smoke_min_km", 20), (r["id"], d)
     overrides = {r["id"] for r in REGIONS if "smoke_min_km" in r}
     assert overrides <= {"spain_ceuta_europe", "spain_melilla_europe"}
+
+
+# Pairs that already exceed 150 km and passed validation in CI (157-174 km). They are pinned at their
+# current length so they cannot grow; any other region over 150 km fails. To be resolved by the owner.
+KNOWN_OVER_150_KM = {"italy_sardegna_europe": 175, "spain_castilla-la-mancha_europe": 165,
+                     "spain_andalusia_europe": 160}
+
+
+def test_smoke_pairs_stay_within_router_limit():
+    # A pair over 270 km exceeded the router's 2048 MB limit with moto_curvy (Portugal, Lisboa-Porto).
+    for r in REGIONS:
+        limit = KNOWN_OVER_150_KM.get(r["id"], 150)
+        assert km(*r["smoke"]) <= limit, (r["id"], km(*r["smoke"]))
+
+
+def test_portugal_is_local_with_big_heap():
+    pt = next(r for r in REGIONS if r["id"] == "portugal_europe")
+    assert pt["runner"] == "local"
+    assert pt["java_heap"] == "16g"
+
+
+def test_java_heap_format():
+    import re
+    for r in REGIONS:
+        if "java_heap" in r:
+            assert re.fullmatch(r"\d+g", r["java_heap"]), r["id"]
+
+
+def _heap_reported(region, env_heap, tmp_path):
+    """Run build_region.sh up to the download, which fails on a fake curl; return the reported heap line."""
+    import os
+    import subprocess
+    bindir = tmp_path / "bin"
+    bindir.mkdir(exist_ok=True)
+    curl = bindir / "curl"
+    curl.write_text("#!/bin/sh\nexit 22\n")
+    curl.chmod(0o755)
+    mc = tmp_path / "mc"
+    mc.mkdir(exist_ok=True)
+    (mc / "utilities.sh").write_text("")
+    env = {k: v for k, v in os.environ.items() if k != "JAVA_HEAP"}
+    env.update(PATH=f"{bindir}:{env['PATH']}", MC_HOME=str(mc))
+    if env_heap:
+        env["JAVA_HEAP"] = env_heap
+    p = subprocess.run(["bash", str(ROOT / "scripts" / "build_region.sh"), region, str(tmp_path / "work")],
+                       env=env, capture_output=True, text=True)
+    assert p.returncode != 0   # the fake download fails
+    line = [ln for ln in (p.stdout + p.stderr).splitlines() if "java heap" in ln]
+    assert line, p.stdout + p.stderr
+    return line[0]
+
+
+def test_heap_selection(tmp_path):
+    assert _heap_reported("portugal_europe", None, tmp_path).endswith("java heap 16g")
+    assert _heap_reported("andorra_europe", None, tmp_path).endswith("java heap 10g")
+    assert _heap_reported("portugal_europe", "7g", tmp_path).endswith("java heap 7g")

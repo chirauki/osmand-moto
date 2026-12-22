@@ -7,7 +7,8 @@
 #
 # Env:
 #   MC_HOME          OsmAndMapCreator directory (required)
-#   JAVA_HEAP        heap for MapCreator, default 10g
+#   JAVA_HEAP        heap for MapCreator. Unset: the region's "java_heap" in maps/regions.json, else 10g.
+#                    A value set here always wins.
 #   PYTHON           interpreter with osmium installed (default: <repo>/.venv/bin/python, else python3)
 #   WIKIDATA_MAPPING_URL / WIKIRANKING_MAPPING_URL
 #                    wiki databases. Respected if set; defaults to the OsmAnd builder URLs.
@@ -32,7 +33,6 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 
 : "${MC_HOME:?MC_HOME must point to the OsmAndMapCreator directory}"
 [ -f "$MC_HOME/utilities.sh" ] || { echo "error: $MC_HOME/utilities.sh not found" >&2; exit 1; }
-JAVA_HEAP=${JAVA_HEAP:-10g}
 if [ -z "${PYTHON:-}" ]; then
   if [ -x "$ROOT/.venv/bin/python" ]; then PYTHON=$ROOT/.venv/bin/python; else PYTHON=python3; fi
 fi
@@ -46,6 +46,16 @@ import json, sys
 ids = [r["id"] for r in json.load(open(sys.argv[1], encoding="utf-8"))]
 sys.exit(0 if sys.argv[2] in ids else 1)' "$ROOT/maps/regions.json" "$ID" \
   || { echo "error: unknown region id '$ID' (not in maps/regions.json)" >&2; exit 1; }
+
+# Heap: explicit JAVA_HEAP, else the region's "java_heap" from regions.json, else 10g.
+if [ -z "${JAVA_HEAP:-}" ]; then
+  JAVA_HEAP=$("$PYTHON" -I -c '
+import json, sys
+for r in json.load(open(sys.argv[1], encoding="utf-8")):
+    if r["id"] == sys.argv[2]:
+        print(r.get("java_heap", "10g"))' "$ROOT/maps/regions.json" "$ID")
+fi
+echo "[build_region $ID] java heap $JAVA_HEAP"
 
 # <Id capitalised>_moto, e.g. Spain_catalunya_europe_moto. MapCreator derives the OBF name the same way.
 FIRST=$(printf %s "${ID:0:1}" | tr '[:lower:]' '[:upper:]')

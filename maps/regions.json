@@ -343,13 +343,14 @@
    "": "Portugal",
    "es": "Portugal"
   },
-  "runner": "github",
+  "runner": "local",
   "smoke": [
    38.7223,
    -9.1393,
-   41.1579,
-   -8.6291
-  ]
+   39.2362,
+   -8.6859
+  ],
+  "java_heap": "16g"
  },
  {
   "id": "andorra_europe",
