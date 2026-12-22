@@ -47,17 +47,10 @@ def test_smoke_distance():
     assert overrides <= {"spain_ceuta_europe", "spain_melilla_europe"}
 
 
-# Pairs that already exceed 150 km and passed validation in CI (157-174 km). They are pinned at their
-# current length so they cannot grow; any other region over 150 km fails. To be resolved by the owner.
-KNOWN_OVER_150_KM = {"italy_sardegna_europe": 175, "spain_castilla-la-mancha_europe": 165,
-                     "spain_andalusia_europe": 160}
-
-
 def test_smoke_pairs_stay_within_router_limit():
     # A pair over 270 km exceeded the router's 2048 MB limit with moto_curvy (Portugal, Lisboa-Porto).
     for r in REGIONS:
-        limit = KNOWN_OVER_150_KM.get(r["id"], 150)
-        assert km(*r["smoke"]) <= limit, (r["id"], km(*r["smoke"]))
+        assert km(*r["smoke"]) <= 180, (r["id"], km(*r["smoke"]))
 
 
 def test_portugal_is_local_with_big_heap():

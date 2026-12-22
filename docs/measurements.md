@@ -51,7 +51,7 @@ Portugal produced no metadata in CI; its row is the failed job.
 | france_occitania_ariege_europe | 4 | 88 | 3934 | 29 | 47 | GitHub (run 50967729671) |
 | andorra_europe | 3 | 37 | 1229 | 5 | 9 | GitHub (run 50912117849) |
 | portugal_europe | 332 (failure, step limit) | n/a | n/a | n/a | n/a | GitHub (run 50913631832) |
-| portugal_europe (local, 16g) | n/a | 4915 | 15473 | not packaged yet | 1163 | Mac, `runner: "local"` |
+| portugal_europe (local, 16g) | n/a | 4915 | 15473 | 601 | 1163 | Mac, `runner: "local"` |
 
 Catalunya took 2234 s to generate in CI at 10g and 2823 s locally at 8g.
 
@@ -74,3 +74,7 @@ build was 90.7 GB, so disk is not the constraint. Local Catalunya needed 12330 M
 - The local validation failed only on the smoke route: Lisboa-Porto, over 270 km apart, exceeded the router's
   2048 MB limit with `moto_curvy`. The map itself was fine. The smoke pair is now Lisboa-Santarem
   (38.7223, -9.1393 to 39.2362, -8.6859): 82.1 km, routed in 4 s.
+
+## Validation
+
+27 of 27 maps passed validation: 26 were built in CI and Portugal on the Mac.
