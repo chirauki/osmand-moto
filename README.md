@@ -20,10 +20,22 @@ and open it with OsmAnd. It installs the "Moto routing (osmand-moto)" plugin wit
 - five profiles derived from Motorcycle: Moto Fast, Moto Touring, Moto Curvy,
   Moto Offroad fácil and Moto Offroad medio;
 - the routing config and the DMD2 Topo map style, already selected in every profile;
-- route calculation method set to Standard (OsmAnd's fast HH shortcuts are precomputed
-  for the car profile and ignore these profiles' priorities).
+- on Android, the route calculation method set to Standard. On an iPhone you have to choose it
+  yourself, see below.
 
 Works on OsmAnd for Android and iOS (tested on OsmAnd iOS 5.4.8).
+
+### Set the routing algorithm on an iPhone
+
+OsmAnd's default algorithm (Highway Hierarchies) uses shortcuts precomputed for the car profile and
+does not follow these profiles' priorities. OsmAnd for iOS ignores the setting that the plugin
+brings, so change it once:
+
+1. Enable the "OsmAnd development" plugin. The setting is hidden without it.
+2. Open Settings › Moto Curvy › Navigation › Route parameters.
+3. Under Development, set Routing algorithm to **A\***.
+
+It applies to every profile, including the built-in ones, whose long routes then take longer.
 
 ### Update
 
@@ -55,10 +67,15 @@ still fail, close OsmAnd completely and open it again.
 
 ### Long routes
 
-The Moto profiles use OsmAnd's Standard calculation method, which needs a lot of memory. Lisboa →
-Porto with Moto Curvy (about 275 km in a straight line) fails on an iPhone: "The route is too long
-to calculate on this device". Add intermediate points about 100 km apart in a straight line, for
-example Leiria and Coimbra on that route. OsmAnd then calculates each stretch on its own.
+A* needs a lot of memory. OsmAnd for iOS keeps the loaded map within 10 % of the RAM; once that is
+full it unloads and reloads map tiles over and over, and the progress bar stays near the end without
+finishing. Routes of about 200 km work with Moto Curvy, but very long ones, such as Lisboa → Porto,
+can still hang or fail with "The route is too long to calculate on this device". Add intermediate
+points about 100 km apart in a straight line, for example Leiria and Coimbra on that route. OsmAnd
+then calculates each stretch on its own.
+
+To save memory, the road profiles (Fast, Touring and Curvy) do not use tracks: if the destination is
+on one, the route ends at the nearest road. The two offroad profiles do use them.
 
 ## Curvature maps
 
