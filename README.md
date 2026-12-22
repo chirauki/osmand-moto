@@ -39,6 +39,13 @@ supported". To repair it:
 2. Share it with OsmAnd. If it says that the file exists, choose to update it, not to add a new one.
 3. If routes still fail, close OsmAnd completely and open it again.
 
+### Long routes
+
+The Moto profiles use OsmAnd's Standard calculation method, which needs a lot of memory. Lisboa →
+Porto with Moto Curvy (about 275 km in a straight line) fails on an iPhone: "The route is too long
+to calculate on this device". Add intermediate points about 100 km apart in a straight line, for
+example Leiria and Coimbra on that route. OsmAnd then calculates each stretch on its own.
+
 ## Curvature maps
 
 `moto_curvy` works with any OsmAnd map, but only these maps tell it which roads are twisty. They
