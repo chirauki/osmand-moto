@@ -9,10 +9,10 @@ The CI table is generated from the build metadata JSON of each map (`seconds`, `
 
 | Heap | Result | Generate | Tag | Peak RSS | Gen dir peak | Workdir peak | OBF | Zip |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| 6g | OutOfMemoryError after 19 min | n/a | n/a | 7.3 GB (decimal) | 8624 MB | 9225 MB | n/a | n/a |
+| 6g | OutOfMemoryError 998 s into generate | n/a | n/a | 6931 MB | 8624 MB | 9225 MB | n/a | n/a |
 | 8g | OK, validation OK | 2823 s | 126 s | 8915 MB | 11730 MB | 12330 MB | 640147644 B | 349264531 B |
 
-6g fails and 8g works, so the default is the smallest working heap plus 2 GB: `JAVA_HEAP` defaults to 10g
+Each row is a single run. 6g fails and 8g works, so the default is the smallest working heap plus 2 GB: `JAVA_HEAP` defaults to 10g
 (the cap in the plan is 12g). A region can override it with `"java_heap"` in `maps/regions.json`; an explicit
 `JAVA_HEAP` environment variable wins over both.
 
@@ -65,11 +65,11 @@ build was 90.7 GB, so disk is not the constraint. Local Catalunya needed 12330 M
 
 - CI at 10g heap: the job failed after 5 h 31 min, at the step limit of 330 min. Progress of the generate step:
   28% at 14 min, 50% at 47 min, 54% at 2 h 49 min, 57.9% at the limit. No OutOfMemoryError was logged.
-- Local on a faster 16-core Mac at 16g heap: generate 4915 s (82 min), tag 231 s, peak RSS 16224157696 B
+- Local on the Mac (i9-9980HK, 8 cores / 16 threads, 32 GB) at 16g heap: generate 4915 s (82 min), tag 231 s, peak RSS 16224157696 B
   (15473 MB), OBF 1162787426 B, 8.9% smaller than the official OsmAnd Portugal map, curvature tags present.
-- The slowdown at 10g is probably heap pressure (garbage collection near the heap limit), since the same
-  build finished in 82 min with 16g. This was not proven: the Mac is also faster than the runner, and no run at
-  16g was done on a GitHub runner.
+- The slowdown at 10g is probably heap pressure (garbage collection near the heap limit), but this was not
+  proven. Heap and machine both changed between the two runs, and the Mac is not simply faster: on Catalunya it
+  was slower than CI (generate 2823 s at 8g vs 2234 s in CI at 10g). No run at 16g was done on a GitHub runner.
 - Decision: `portugal_europe` is `runner: "local"` with `"java_heap": "16g"`, built with `publish_local.sh`.
 - The local validation failed only on the smoke route: Lisboa-Porto, over 270 km apart, exceeded the router's
   2048 MB limit with `moto_curvy`. The map itself was fine. The smoke pair is now Lisboa-Santarem
@@ -78,3 +78,10 @@ build was 90.7 GB, so disk is not the constraint. Local Catalunya needed 12330 M
 ## Validation
 
 27 of 27 maps passed validation: 26 were built in CI and Portugal on the Mac.
+
+## Sources of figures not kept in the repo
+
+- Runner free disk (105 GB): CI job log of run 50912117849.
+- Portugal minimum free disk (90.7 GB), progress percentages and the absence of an OutOfMemoryError: the
+  `log-portugal_europe` artifact of run 50913631832.
+- "Routed in 4 s" for Lisboa-Santarem: a manual RouteCompare run on the Mac.
