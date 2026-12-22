@@ -25,19 +25,33 @@ and open it with OsmAnd. It installs the "Moto routing (osmand-moto)" plugin wit
 
 Works on OsmAnd for Android and iOS (tested on OsmAnd iOS 5.4.8).
 
-To update, open the new `osmand-moto.osf` the same way, without removing the old version.
+### Update
+
+On Android, open the new `osmand-moto.osf` the same way, without removing the old version.
+
+On an iPhone, do not install the new version over the old one: OsmAnd can lose the routing file or
+the map style (see below). Instead:
+
+1. Switch to a profile that is not one of the Moto ones.
+2. Delete the plugin in OsmAnd.
+3. Open the new `osmand-moto.osf`.
+
+If only the routing changed, it is enough to share the new
+[`moto_curvy_offroad.xml`](https://github.com/chirauki/osmand-moto/releases/latest/download/moto_curvy_offroad.xml)
+with OsmAnd and choose to replace the existing file. The plugin then keeps showing its old version.
 
 ### If the Moto profiles stop calculating routes after an update
 
-OsmAnd for iOS once lost the routing file while replacing the plugin. No Moto profile then
-calculates a route, the built-in ones still do, and OsmAnd may show "Application mode '…' is not
-supported". To repair it:
+This happens on iOS when the plugin is installed over an older version. OsmAnd imports the new files
+and, at the same time, reactivates the plugin from its stored copy. Both tasks use the same temporary
+folder and delete it when they finish, so one of the new files may be gone before it is copied, after
+the old one was already removed. If the routing file is lost, no Moto profile calculates a route, the
+built-in ones still do, and OsmAnd may show "Application mode '…' is not supported". If the map style
+is lost, the map falls back to another style.
 
-1. Download
-   [`moto_curvy_offroad.xml`](https://github.com/chirauki/osmand-moto/releases/latest/download/moto_curvy_offroad.xml)
-   and save it in Files. Keep that exact name.
-2. Share it with OsmAnd. If it says that the file exists, choose to update it, not to add a new one.
-3. If routes still fail, close OsmAnd completely and open it again.
+To repair it, delete the plugin and install it again. If only the routing file is missing, you can
+instead share `moto_curvy_offroad.xml` (link above) with OsmAnd, keeping that exact name. If routes
+still fail, close OsmAnd completely and open it again.
 
 ### Long routes
 
