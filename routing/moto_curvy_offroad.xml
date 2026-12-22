@@ -589,18 +589,19 @@
 			</if>
 			<select value="0.12" t="highway" v="trunk"/>
 			<select value="0.12" t="highway" v="trunk_link"/>
-			<!-- nacionales: aceptables -->
-			<select value="0.35" t="highway" v="primary"/>
-			<select value="0.35" t="highway" v="primary_link"/>
+			<!-- nacionales: solo si tienen curvas -->
+			<select value="0.2" t="highway" v="primary"/>
+			<select value="0.2" t="highway" v="primary_link"/>
 			<!-- el núcleo del modo curvy: secundarias y terciarias -->
 			<!--
 			  Values for roads without osmand_curvature (straight, or a map without the tag).
-			  Priority multiplies the speed. Effective km/h: secondary 60 * 0.4 = 24, primary
-			  65 * 0.35 = 23, tertiary 45 * 0.5 = 22, unclassified 35 * 0.4 = 14. The penalties
-			  above and below (motorway, urban, bad surface) are scaled to stay under these.
+			  Priority multiplies the speed. Effective km/h: secondary 60 * 0.5 = 30, tertiary
+			  45 * 0.5 = 22, unclassified 35 * 0.4 = 14, primary 65 * 0.2 = 13. A twisty
+			  secondary has straight stretches too: when they cost the same as a straight primary,
+			  the shorter primary wins. Motorway, trunk and urban streets stay under these.
 			-->
-			<select value="0.4" t="highway" v="secondary"/>
-			<select value="0.4" t="highway" v="secondary_link"/>
+			<select value="0.5" t="highway" v="secondary"/>
+			<select value="0.5" t="highway" v="secondary_link"/>
 			<select value="0.5" t="highway" v="tertiary"/>
 			<select value="0.5" t="highway" v="tertiary_link"/>
 			<select value="0.4" t="highway" v="unclassified"/>
