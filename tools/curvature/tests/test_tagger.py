@@ -94,3 +94,20 @@ def test_report_refs(tmp_path):
     per = data["X-1"]
     assert set(per) == {"0", "1", "2", "3", "4"}
     assert per["0"] > 0 and per["3"] + per["4"] > 0
+
+
+@pytest.mark.parametrize("kind", ["boundary", "multipolygon", "associatedStreet"])
+def test_way_in_a_non_route_relation_is_not_split(tmp_path, kind):
+    # Only route relations are rewritten with the new pieces; any other one would be left open.
+    src = tmp_path / "src.osm"
+    src.write_text(FIXTURE.read_text().replace("</osm>", f'''
+  <relation id="900" version="1">
+    <member type="way" ref="20" role="outer"/>
+    <tag k="type" v="{kind}"/>
+  </relation>
+</osm>'''))
+    before, dst = read(FIXTURE), tmp_path / "out.osm.pbf"
+    tag_extract(src, dst)
+    after = read(dst)
+    assert after.ways[20][1] == before.ways[20][1]
+    assert after.rels[900][1] == [("w", 20, "outer")]

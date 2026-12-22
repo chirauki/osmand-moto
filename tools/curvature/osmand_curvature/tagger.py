@@ -1,6 +1,7 @@
 """Tag drivable ways of an OSM extract with osmand_curvature (1-4).
 
-Prepass: collect ways that are members of restriction relations (never split).
+Prepass: collect ways that are members of relations other than routes (never split: only route
+relations are rewritten with the pieces, and a boundary or multipolygon would be left open).
 Pass 1: score every drivable way, split it where the curvature class changes
 and write changed ways (and rewritten route relations) to an .osc file.
 Pass 2: merge the .osc into the extract with libosmium.
@@ -30,18 +31,18 @@ DRIVABLE = frozenset((
 class _Prepass(osmium.SimpleHandler):
     def __init__(self):
         super().__init__()
-        self.restricted = set()
+        self.unsplittable = set()
 
     def relation(self, r):
-        if r.tags.get("type", "") == "restriction":
-            self.restricted.update(m.ref for m in r.members if m.type == "w")
+        if r.tags.get("type", "") != "route":
+            self.unsplittable.update(m.ref for m in r.members if m.type == "w")
 
 
 class _Tagger(osmium.SimpleHandler):
-    def __init__(self, osc, restricted):
+    def __init__(self, osc, unsplittable):
         super().__init__()
         self.writer = osmium.SimpleWriter(str(osc), overwrite=True)
-        self.restricted = restricted
+        self.unsplittable = unsplittable
         self.max_way = 0
         self.roads = 0
         self.split_ways = 0
@@ -72,7 +73,7 @@ class _Tagger(osmium.SimpleHandler):
             return
         refs = [n.ref for n in w.nodes]
         xy = to_xy(locs)
-        cuts = [] if w.id in self.restricted else cut_indices(xy)
+        cuts = [] if w.id in self.unsplittable else cut_indices(xy)
         bounds = [0] + cuts + [len(xy) - 1]
         classes = []
         for a, b in zip(bounds, bounds[1:]):
@@ -142,7 +143,7 @@ def tag_extract(src, dst, stats=None, refs=None):
 
     with tempfile.TemporaryDirectory() as tmp:
         osc = Path(tmp) / "curvature.osc"
-        tagger = _Tagger(osc, pre.restricted)
+        tagger = _Tagger(osc, pre.unsplittable)
         tagger.apply_file(str(src), locations=True, idx="flex_mem")
         tagger.finish()
         t2 = time.time()
