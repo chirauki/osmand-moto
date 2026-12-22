@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-22T03:56:40Z",
+  "generated": "2026-12-22T04:27:32Z",
   "items": [
     {
       "filename": "Spain_andalusia_europe_moto.obf.zip",
@@ -10,6 +10,90 @@
       "name": {
         "": "Andalusia",
         "es": "Andalucía"
+      },
+      "type": "map"
+    },
+    {
+      "filename": "Spain_aragon_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/Spain_aragon_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 142241308,
+      "contentSize": 259362534,
+      "name": {
+        "": "Aragon",
+        "es": "Aragón"
+      },
+      "type": "map"
+    },
+    {
+      "filename": "Spain_asturias_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/Spain_asturias_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 54405428,
+      "contentSize": 94194459,
+      "name": {
+        "": "Asturias",
+        "es": "Asturias"
+      },
+      "type": "map"
+    },
+    {
+      "filename": "Spain_baleares_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/Spain_baleares_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 57921920,
+      "contentSize": 105099573,
+      "name": {
+        "": "Baleares",
+        "es": "Baleares"
+      },
+      "type": "map"
+    },
+    {
+      "filename": "Spain_basque-country_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/Spain_basque-country_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 96677819,
+      "contentSize": 169432906,
+      "name": {
+        "": "Basque Country",
+        "es": "País Vasco"
+      },
+      "type": "map"
+    },
+    {
+      "filename": "Spain_canarias_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/Spain_canarias_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 77101460,
+      "contentSize": 138435544,
+      "name": {
+        "": "Canarias",
+        "es": "Canarias"
+      },
+      "type": "map"
+    },
+    {
+      "filename": "Spain_cantabria_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/Spain_cantabria_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 41384758,
+      "contentSize": 69550455,
+      "name": {
+        "": "Cantabria",
+        "es": "Cantabria"
+      },
+      "type": "map"
+    },
+    {
+      "filename": "Spain_castilla-la-mancha_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/Spain_castilla-la-mancha_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 150735957,
+      "contentSize": 256415588,
+      "name": {
+        "": "Castilla-La Mancha",
+        "es": "Castilla-La Mancha"
       },
       "type": "map"
     },
@@ -38,6 +122,174 @@
       "type": "map"
     },
     {
+      "filename": "Spain_ceuta_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/Spain_ceuta_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 824409,
+      "contentSize": 1574051,
+      "name": {
+        "": "Ceuta",
+        "es": "Ceuta"
+      },
+      "type": "map"
+    },
+    {
+      "filename": "Spain_extremadura_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/Spain_extremadura_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 62116755,
+      "contentSize": 126259798,
+      "name": {
+        "": "Extremadura",
+        "es": "Extremadura"
+      },
+      "type": "map"
+    },
+    {
+      "filename": "Spain_galicia_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/Spain_galicia_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 172801207,
+      "contentSize": 306301162,
+      "name": {
+        "": "Galicia",
+        "es": "Galicia"
+      },
+      "type": "map"
+    },
+    {
+      "filename": "Spain_madrid_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/Spain_madrid_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 114872879,
+      "contentSize": 219991646,
+      "name": {
+        "": "Madrid",
+        "es": "Madrid"
+      },
+      "type": "map"
+    },
+    {
+      "filename": "Spain_melilla_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/Spain_melilla_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 1085768,
+      "contentSize": 1997299,
+      "name": {
+        "": "Melilla",
+        "es": "Melilla"
+      },
+      "type": "map"
+    },
+    {
+      "filename": "Spain_murcia_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/Spain_murcia_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 50325167,
+      "contentSize": 88973747,
+      "name": {
+        "": "Murcia",
+        "es": "Murcia"
+      },
+      "type": "map"
+    },
+    {
+      "filename": "Spain_navarra_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/Spain_navarra_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 63306040,
+      "contentSize": 114028100,
+      "name": {
+        "": "Navarra",
+        "es": "Navarra"
+      },
+      "type": "map"
+    },
+    {
+      "filename": "Spain_rioja_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/Spain_rioja_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 20474315,
+      "contentSize": 34277886,
+      "name": {
+        "": "La Rioja",
+        "es": "La Rioja"
+      },
+      "type": "map"
+    },
+    {
+      "filename": "Spain_valencia_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/Spain_valencia_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 189058199,
+      "contentSize": 349004332,
+      "name": {
+        "": "Valencia",
+        "es": "Comunidad Valenciana"
+      },
+      "type": "map"
+    },
+    {
+      "filename": "France_new-aquitaine_pyrenees-atlantiques_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/France_new-aquitaine_pyrenees-atlantiques_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 79421299,
+      "contentSize": 139826220,
+      "name": {
+        "": "Pyrenees-Atlantiques",
+        "es": "Pirineos Atlánticos"
+      },
+      "type": "map"
+    },
+    {
+      "filename": "France_occitania_hautes-pyrenees_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/France_occitania_hautes-pyrenees_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 47310215,
+      "contentSize": 76239965,
+      "name": {
+        "": "Hautes-Pyrenees",
+        "es": "Altos Pirineos"
+      },
+      "type": "map"
+    },
+    {
+      "filename": "France_occitania_haute-garonne_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/France_occitania_haute-garonne_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 99839714,
+      "contentSize": 176291421,
+      "name": {
+        "": "Haute-Garonne",
+        "es": "Alta Garona"
+      },
+      "type": "map"
+    },
+    {
+      "filename": "France_occitania_ariege_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/France_occitania_ariege_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 28830341,
+      "contentSize": 46904523,
+      "name": {
+        "": "Ariege",
+        "es": "Ariège"
+      },
+      "type": "map"
+    },
+    {
+      "filename": "France_occitania_pyrenees-orientales_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/France_occitania_pyrenees-orientales_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 49796304,
+      "contentSize": 88571744,
+      "name": {
+        "": "Pyrenees-Orientales",
+        "es": "Pirineos Orientales"
+      },
+      "type": "map"
+    },
+    {
       "filename": "Andorra_europe_moto.obf.zip",
       "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/Andorra_europe_moto.obf.zip",
       "timestamp": 1796083200,
@@ -46,6 +298,18 @@
       "name": {
         "": "Andorra",
         "es": "Andorra"
+      },
+      "type": "map"
+    },
+    {
+      "filename": "Italy_sardegna_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/Italy_sardegna_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 114558061,
+      "contentSize": 207201451,
+      "name": {
+        "": "Sardegna",
+        "es": "Cerdeña"
       },
       "type": "map"
     }
