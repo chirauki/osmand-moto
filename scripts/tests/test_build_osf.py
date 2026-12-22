@@ -1,6 +1,7 @@
 import json
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
@@ -48,3 +49,16 @@ def test_if_on_a_tag_needs_no_param(tmp_path):
 def test_undeclared_param_is_rejected(tmp_path):
     with pytest.raises(SystemExit, match="undeclared params"):
         check(tmp_path, 'param="unknown"')
+
+
+def test_only_offroad_profiles_use_tracks():
+    """Tracks take most of the memory of a search, but the offroad profiles need them."""
+    root = ET.parse(ROOT / "routing" / "moto_curvy_offroad.xml").getroot()
+    uses_tracks = {}
+    for p in root.findall("routingProfile"):
+        access = next(w for w in p.findall("way") if w.get("attribute") == "access")
+        uses_tracks[p.get("name")] = any(
+            s.get("t") == "highway" and s.get("v") == "track" and s.get("value") == "1"
+            for s in access.iter("select"))
+    assert uses_tracks == {"moto_fast": False, "moto_touring": False, "moto_curvy": False,
+                           "offroad_facil": True, "offroad_medio": True}

@@ -31,6 +31,9 @@
 		minSpeed="20.0" defaultSpeed="50.0" maxSpeed="130.0"
 		sharpTurn="25" slightTurn="10" roundaboutTurn="12" onewayAware="true">
 
+		<!-- Search aimed harder at the destination, which visits fewer roads. OsmAnd for iOS keeps loaded map
+		     tiles within 10 % of the RAM and endlessly unloads and reloads them once that is full. -->
+		<attribute name="heuristicCoefficient" value="2.0"/>
 		<attribute name="penaltyForReverseDirection" value="300"/>
 
 		<parameter id="avoid_motorway" name="Evitar autopistas" description="No usar autopistas" type="boolean"/>
@@ -88,8 +91,6 @@
 			<select value="1" t="highway" v="residential"/>
 			<select value="1" t="highway" v="living_street"/>
 			<select value="1" t="highway" v="service"/>
-			<!-- pistas permitidas solo para llegar a un destino que esté en ellas (prioridad muy baja abajo) -->
-			<select value="1" t="highway" v="track"/>
 			<select value="1" t="route" v="ferry"/>
 			<select value="-1"/>
 		</way>
@@ -229,6 +230,9 @@
 		minSpeed="15.0" defaultSpeed="50.0" maxSpeed="90.0"
 		sharpTurn="20" slightTurn="8" roundaboutTurn="12" onewayAware="true">
 
+		<!-- Search aimed harder at the destination, which visits fewer roads. OsmAnd for iOS keeps loaded map
+		     tiles within 10 % of the RAM and endlessly unloads and reloads them once that is full. -->
+		<attribute name="heuristicCoefficient" value="1.6"/>
 		<attribute name="penaltyForReverseDirection" value="300"/>
 
 		<parameter id="avoid_motorway" name="Evitar autopistas (fuerte)" description="Penaliza mucho más autopistas y autovías" type="boolean"/>
@@ -286,8 +290,6 @@
 			<select value="1" t="highway" v="residential"/>
 			<select value="1" t="highway" v="living_street"/>
 			<select value="1" t="highway" v="service"/>
-			<!-- pistas permitidas solo para llegar a un destino que esté en ellas (prioridad muy baja abajo) -->
-			<select value="1" t="highway" v="track"/>
 			<select value="1" t="route" v="ferry"/>
 			<select value="-1"/>
 		</way>
@@ -423,6 +425,9 @@
 		minSpeed="15.0" defaultSpeed="45.0" maxSpeed="80.0"
 		sharpTurn="20" slightTurn="8" roundaboutTurn="12" onewayAware="true">
 
+		<!-- Search aimed harder at the destination, which visits fewer roads. OsmAnd for iOS keeps loaded map
+		     tiles within 10 % of the RAM and endlessly unloads and reloads them once that is full. -->
+		<attribute name="heuristicCoefficient" value="3.5"/>
 		<attribute name="penaltyForReverseDirection" value="300"/>
 
 		<parameter id="avoid_motorway" name="Evitar autopistas (fuerte)" description="Penaliza mucho más autopistas y autovías" type="boolean"/>
@@ -480,8 +485,6 @@
 			<select value="1" t="highway" v="residential"/>
 			<select value="1" t="highway" v="living_street"/>
 			<select value="1" t="highway" v="service"/>
-			<!-- pistas permitidas solo para llegar a un destino que esté en ellas (prioridad muy baja abajo) -->
-			<select value="1" t="highway" v="track"/>
 			<select value="1" t="route" v="ferry"/>
 			<select value="-1"/>
 		</way>
@@ -564,28 +567,28 @@
 				<select value="1.25" t="highway" v="primary"/>
 				<select value="1.4" t="highway" v="secondary"/>
 				<select value="1.9" t="highway" v="tertiary"/>
-				<select value="2.3" t="highway" v="unclassified"/>
+				<select value="0.6" t="highway" v="unclassified"/>
 			</if>
 			<if t="osmand_curvature" v="3">
 				<select value="0.7" t="highway" v="trunk"/>
 				<select value="1.25" t="highway" v="primary"/>
 				<select value="1.4" t="highway" v="secondary"/>
 				<select value="1.9" t="highway" v="tertiary"/>
-				<select value="2.1" t="highway" v="unclassified"/>
+				<select value="0.6" t="highway" v="unclassified"/>
 			</if>
 			<if t="osmand_curvature" v="2">
 				<select value="0.5" t="highway" v="trunk"/>
 				<select value="1.0" t="highway" v="primary"/>
 				<select value="1.25" t="highway" v="secondary"/>
 				<select value="1.75" t="highway" v="tertiary"/>
-				<select value="1.6" t="highway" v="unclassified"/>
+				<select value="0.6" t="highway" v="unclassified"/>
 			</if>
 			<if t="osmand_curvature" v="1">
 				<select value="0.35" t="highway" v="trunk"/>
 				<select value="0.85" t="highway" v="primary"/>
 				<select value="1.0" t="highway" v="secondary"/>
 				<select value="1.45" t="highway" v="tertiary"/>
-				<select value="1.2" t="highway" v="unclassified"/>
+				<select value="0.5" t="highway" v="unclassified"/>
 			</if>
 			<select value="0.12" t="highway" v="trunk"/>
 			<select value="0.12" t="highway" v="trunk_link"/>
@@ -604,7 +607,7 @@
 			<select value="0.5" t="highway" v="secondary_link"/>
 			<select value="0.5" t="highway" v="tertiary"/>
 			<select value="0.5" t="highway" v="tertiary_link"/>
-			<select value="0.4" t="highway" v="unclassified"/>
+			<select value="0.3" t="highway" v="unclassified"/>
 			<select value="0.3" t="highway" v="road"/>
 			<!-- calles urbanas: rodear pueblos y ciudades -->
 			<select value="0.2" t="highway" v="residential"/>
@@ -660,6 +663,9 @@
 		minSpeed="5.0" defaultSpeed="30.0" maxSpeed="60.0"
 		sharpTurn="10" slightTurn="3" roundaboutTurn="10" onewayAware="true">
 
+		<!-- Search aimed harder at the destination, which visits fewer roads. OsmAnd for iOS keeps loaded map
+		     tiles within 10 % of the RAM and endlessly unloads and reloads them once that is full. -->
+		<attribute name="heuristicCoefficient" value="2.0"/>
 		<attribute name="penaltyForReverseDirection" value="120"/>
 
 		<parameter id="height_obstacles" name="Usar datos de elevación" description="Penaliza pendientes fuertes (subidas y bajadas)" type="boolean"/>
@@ -866,6 +872,9 @@
 		minSpeed="5.0" defaultSpeed="25.0" maxSpeed="50.0"
 		sharpTurn="8" slightTurn="2" roundaboutTurn="10" onewayAware="true">
 
+		<!-- Search aimed harder at the destination, which visits fewer roads. OsmAnd for iOS keeps loaded map
+		     tiles within 10 % of the RAM and endlessly unloads and reloads them once that is full. -->
+		<attribute name="heuristicCoefficient" value="2.0"/>
 		<attribute name="penaltyForReverseDirection" value="90"/>
 
 		<parameter id="height_obstacles" name="Usar datos de elevación" description="Penaliza solo las pendientes muy fuertes" type="boolean"/>
