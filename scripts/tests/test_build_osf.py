@@ -4,7 +4,12 @@ import sys
 import zipfile
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import build_osf  # noqa: E402
 
 
 def test_plugin_item_has_regions_json(tmp_path):
@@ -25,3 +30,21 @@ def test_plugin_item_has_regions_json(tmp_path):
         "mapping": {k: f"@{k}" for k in ("filename", "downloadurl", "timestamp",
                                          "containerSize", "contentSize", "name", "type")},
     }
+
+
+def check(tmp_path, condition):
+    f = tmp_path / "r.xml"
+    f.write_text(f"""<osmand_routing_config><routingProfile name="p"><parameter id="known"/>
+        <way attribute="priority"><if {condition}><select value="1"/></if></way>
+        </routingProfile></osmand_routing_config>""")
+    build_osf.check_routing(f, ["p"])
+
+
+def test_if_on_a_tag_needs_no_param(tmp_path):
+    check(tmp_path, 't="osmand_curvature" v="4"')
+    check(tmp_path, 'param="known"')
+
+
+def test_undeclared_param_is_rejected(tmp_path):
+    with pytest.raises(SystemExit, match="undeclared params"):
+        check(tmp_path, 'param="unknown"')

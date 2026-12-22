@@ -53,7 +53,7 @@ def check_routing(path: Path, routers: list) -> None:
     defined = {p.get("name") for p in root.findall("routingProfile")}
     for p in root.findall("routingProfile"):
         params = {x.get("id") for x in p.findall("parameter")}
-        used = {e.get("param") for e in p.iter("if")}
+        used = {e.get("param") for e in p.iter("if") if e.get("param")}
         if used - params:
             sys.exit(f"{path}: profile {p.get('name')} uses undeclared params {used - params}")
     missing = set(routers) - defined

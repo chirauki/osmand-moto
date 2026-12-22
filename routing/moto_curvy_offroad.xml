@@ -529,52 +529,86 @@
 			<select value="0.1" t="access" v="customers"/>
 			<!-- firme malo / sin asfaltar: el modo curvy es de asfalto -->
 			<select value="0.05" t="highway" v="track"/>
-			<select value="0.1" t="surface" v="unpaved"/>
-			<select value="0.1" t="surface" v="gravel"/>
-			<select value="0.1" t="surface" v="fine_gravel"/>
-			<select value="0.1" t="surface" v="compacted"/>
-			<select value="0.1" t="surface" v="dirt"/>
-			<select value="0.1" t="surface" v="earth"/>
-			<select value="0.1" t="surface" v="ground"/>
-			<select value="0.1" t="surface" v="grass"/>
-			<select value="0.1" t="surface" v="sand"/>
-			<select value="0.1" t="surface" v="mud"/>
-			<select value="0.6" t="surface" v="sett"/>
-			<select value="0.6" t="surface" v="cobblestone"/>
-			<select value="0.5" t="smoothness" v="bad"/>
-			<select value="0.2" t="smoothness" v="very_bad"/>
+			<select value="0.05" t="surface" v="unpaved"/>
+			<select value="0.05" t="surface" v="gravel"/>
+			<select value="0.05" t="surface" v="fine_gravel"/>
+			<select value="0.05" t="surface" v="compacted"/>
+			<select value="0.05" t="surface" v="dirt"/>
+			<select value="0.05" t="surface" v="earth"/>
+			<select value="0.05" t="surface" v="ground"/>
+			<select value="0.05" t="surface" v="grass"/>
+			<select value="0.05" t="surface" v="sand"/>
+			<select value="0.05" t="surface" v="mud"/>
+			<select value="0.3" t="surface" v="sett"/>
+			<select value="0.3" t="surface" v="cobblestone"/>
+			<select value="0.25" t="smoothness" v="bad"/>
+			<select value="0.1" t="smoothness" v="very_bad"/>
 			<select value="0.05" t="smoothness" v="horrible"/>
 			<select value="0.05" t="smoothness" v="very_horrible"/>
 			<!-- autopistas y autovías: muy penalizadas, aún más con el parámetro -->
 			<if param="avoid_motorway">
-				<select value="0.05" t="highway" v="motorway"/>
-				<select value="0.05" t="highway" v="motorway_link"/>
-				<select value="0.15" t="highway" v="trunk"/>
-				<select value="0.15" t="highway" v="trunk_link"/>
+				<select value="0.03" t="highway" v="motorway"/>
+				<select value="0.03" t="highway" v="motorway_link"/>
+				<select value="0.05" t="highway" v="trunk"/>
+				<select value="0.05" t="highway" v="trunk_link"/>
 			</if>
-			<select value="0.2" t="highway" v="motorway"/>
-			<select value="0.2" t="highway" v="motorway_link"/>
-			<select value="0.55" t="highway" v="trunk"/>
-			<select value="0.55" t="highway" v="trunk_link"/>
+			<select value="0.08" t="highway" v="motorway"/>
+			<select value="0.08" t="highway" v="motorway_link"/>
+			<!--
+			  Curvature class 1 (some bends) to 4 (very twisty), only in our curvature-tagged maps.
+			  The effective speed is capped at maxSpeed (80), so a bonus alone hardly moves the
+			  route: the low values for untagged roads below are what makes twisty roads win.
+			-->
+			<if t="osmand_curvature" v="4">
+				<select value="0.8" t="highway" v="trunk"/>
+				<select value="1.25" t="highway" v="primary"/>
+				<select value="1.4" t="highway" v="secondary"/>
+				<select value="1.9" t="highway" v="tertiary"/>
+				<select value="2.3" t="highway" v="unclassified"/>
+			</if>
+			<if t="osmand_curvature" v="3">
+				<select value="0.7" t="highway" v="trunk"/>
+				<select value="1.25" t="highway" v="primary"/>
+				<select value="1.4" t="highway" v="secondary"/>
+				<select value="1.9" t="highway" v="tertiary"/>
+				<select value="2.1" t="highway" v="unclassified"/>
+			</if>
+			<if t="osmand_curvature" v="2">
+				<select value="0.5" t="highway" v="trunk"/>
+				<select value="1.0" t="highway" v="primary"/>
+				<select value="1.25" t="highway" v="secondary"/>
+				<select value="1.75" t="highway" v="tertiary"/>
+				<select value="1.6" t="highway" v="unclassified"/>
+			</if>
+			<if t="osmand_curvature" v="1">
+				<select value="0.35" t="highway" v="trunk"/>
+				<select value="0.85" t="highway" v="primary"/>
+				<select value="1.0" t="highway" v="secondary"/>
+				<select value="1.45" t="highway" v="tertiary"/>
+				<select value="1.2" t="highway" v="unclassified"/>
+			</if>
+			<select value="0.12" t="highway" v="trunk"/>
+			<select value="0.12" t="highway" v="trunk_link"/>
 			<!-- nacionales: aceptables -->
-			<select value="0.8" t="highway" v="primary"/>
-			<select value="0.8" t="highway" v="primary_link"/>
+			<select value="0.35" t="highway" v="primary"/>
+			<select value="0.35" t="highway" v="primary_link"/>
 			<!-- el núcleo del modo curvy: secundarias y terciarias -->
 			<!--
-			  Priority multiplies the speed, so a slow road needs a bigger boost to win.
-			  Effective km/h: tertiary 45 * 1.55 = 70 > secondary 60 * 1.05 = 63 >
-			  primary 65 * 0.8 = 52; unclassified 35 * 1.3 = 45.
+			  Values for roads without osmand_curvature (straight, or a map without the tag).
+			  Priority multiplies the speed. Effective km/h: secondary 60 * 0.4 = 24, primary
+			  65 * 0.35 = 23, tertiary 45 * 0.5 = 22, unclassified 35 * 0.4 = 14. The penalties
+			  above and below (motorway, urban, bad surface) are scaled to stay under these.
 			-->
-			<select value="1.05" t="highway" v="secondary"/>
-			<select value="1.0" t="highway" v="secondary_link"/>
-			<select value="1.55" t="highway" v="tertiary"/>
-			<select value="1.0" t="highway" v="tertiary_link"/>
-			<select value="1.3" t="highway" v="unclassified"/>
-			<select value="0.9" t="highway" v="road"/>
+			<select value="0.4" t="highway" v="secondary"/>
+			<select value="0.4" t="highway" v="secondary_link"/>
+			<select value="0.5" t="highway" v="tertiary"/>
+			<select value="0.5" t="highway" v="tertiary_link"/>
+			<select value="0.4" t="highway" v="unclassified"/>
+			<select value="0.3" t="highway" v="road"/>
 			<!-- calles urbanas: rodear pueblos y ciudades -->
-			<select value="0.35" t="highway" v="residential"/>
-			<select value="0.2" t="highway" v="living_street"/>
-			<select value="0.25" t="highway" v="service"/>
+			<select value="0.2" t="highway" v="residential"/>
+			<select value="0.12" t="highway" v="living_street"/>
+			<select value="0.12" t="highway" v="service"/>
 		</way>
 
 		<!-- coste por bajar de categoría: entrar en calles urbanas sale caro -->

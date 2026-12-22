@@ -156,7 +156,8 @@ def test_subset_rerun_reuses_release_and_keeps_history_and_other_files(e):
     git(e.repo, "checkout", "-q", "-b", "pages", "FETCH_HEAD")
     (e.repo / "CNAME").write_text("x")
     git(e.repo, "add", "CNAME")
-    git(e.repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "manual")
+    git(e.repo, "-c", "user.name=t", "-c", "user.email=t@t",
+        "-c", "commit.gpgsign=false", "commit", "-qm", "manual")
     git(e.repo, "push", "-q", "origin", "HEAD:gh-pages")
     for f in e.maps.glob("Portugal*"):
         f.unlink()
