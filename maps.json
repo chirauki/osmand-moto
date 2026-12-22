@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-22T04:27:32Z",
+  "generated": "2026-12-22T05:30:43Z",
   "items": [
     {
       "filename": "Spain_andalusia_europe_moto.obf.zip",
@@ -286,6 +286,18 @@
       "name": {
         "": "Pyrenees-Orientales",
         "es": "Pirineos Orientales"
+      },
+      "type": "map"
+    },
+    {
+      "filename": "Portugal_europe_moto.obf.zip",
+      "downloadurl": "https://github.com/chirauki/osmand-moto/releases/download/maps-2026-12/Portugal_europe_moto.obf.zip",
+      "timestamp": 1796083200,
+      "containerSize": 600672233,
+      "contentSize": 1162787426,
+      "name": {
+        "": "Portugal",
+        "es": "Portugal"
       },
       "type": "map"
     },
