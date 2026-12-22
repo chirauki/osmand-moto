@@ -7,8 +7,9 @@ OsmAnd plugin bundle for motorcycle riding:
     dual carriageways, national roads fine) and `moto_curvy` (Calimoto-like curvy roads).
   - Offroad: `offroad_facil` and `offroad_medio` (DMD2-like offroad easy/medium).
 - **Map style** (`rendering/DMD2Topo.render.xml`): DMD2-like topo style, day and night.
-- **Custom maps** (planned): OBF maps with a precomputed road curvature tag that the
-  `moto_curvy` profile can reward. Distributed through the plugin's own download section.
+- **Curvature maps**: OsmAnd maps with a precomputed road curvature tag that `moto_curvy`
+  rewards, rebuilt every month and downloaded from inside OsmAnd. See
+  [Curvature maps](#curvature-maps).
 
 ## Install
 
@@ -23,6 +24,51 @@ and open it with OsmAnd. It installs the "Moto routing (osmand-moto)" plugin wit
   for the car profile and ignore these profiles' priorities).
 
 Works on OsmAnd for Android and iOS (tested on OsmAnd iOS 5.4.8).
+
+To update, open the new `osmand-moto.osf` the same way, without removing the old version.
+
+### If the Moto profiles stop calculating routes after an update
+
+OsmAnd for iOS once lost the routing file while replacing the plugin. No Moto profile then
+calculates a route, the built-in ones still do, and OsmAnd may show "Application mode '…' is not
+supported". To repair it:
+
+1. Download
+   [`moto_curvy_offroad.xml`](https://github.com/chirauki/osmand-moto/releases/latest/download/moto_curvy_offroad.xml)
+   and save it in Files. Keep that exact name.
+2. Share it with OsmAnd. If it says that the file exists, choose to update it, not to add a new one.
+3. If routes still fail, close OsmAnd completely and open it again.
+
+## Curvature maps
+
+`moto_curvy` works with any OsmAnd map, but only these maps tell it which roads are twisty. They
+cover:
+
+- Spain: every region, including the islands, Ceuta and Melilla;
+- mainland Portugal, Madeira and the Azores, in one map;
+- Andorra;
+- France: Pyrénées-Atlantiques, Hautes-Pyrénées, Haute-Garonne, Ariège and Pyrénées-Orientales;
+- Italy: Sardinia.
+
+To install one:
+
+1. In OsmAnd, open Maps & Resources and find "Curvature maps" ("Mapas con curvas" in Spanish) in
+   the list of regions. Download the regions you need.
+2. Delete the official OsmAnd map of the same regions, if you have it (iOS: Maps & Resources ›
+   Local; Android: local maps). With both installed, OsmAnd may use the official one, which has
+   no curvature data. Ours have names ending in `_moto`.
+3. If OsmAnd Live updates are on for those regions, turn them off.
+
+New maps are built when OsmAnd publishes its monthly extracts, normally in the first days of the
+month.
+
+Differences from the official maps:
+
+- No elevation data: OsmAnd shows no climb or descent for the route, and the slope options of the
+  offroad profiles have no effect.
+- No data for OsmAnd's fast (HH) routing. The Moto profiles do not use it, but other profiles may
+  take longer to calculate long routes.
+- In Portugal, Madalena, Olival and Nogueira do Cravo appear with "(Europe)" after the name.
 
 ## Uninstall
 
@@ -52,9 +98,28 @@ file it cannot parse).
 
 Pushing a tag `vMAJOR.MINOR.PATCH` runs `.github/workflows/release.yml`, which builds the
 bundle and attaches it to a GitHub release twice: as `osmand-moto-<tag>.osf` and as
-`osmand-moto.osf` (fixed name for the "latest" download link). OsmAnd ignores the file
+`osmand-moto.osf` (fixed name for the "latest" download link). The routing file is attached on
+its own too, for the repair described above. OsmAnd ignores the file
 name and identifies the plugin by its id, so installing either one replaces any earlier
 version. The plugin version is derived from the tag.
+
+### Maps
+
+`.github/workflows/maps.yml` builds the maps of `maps/regions.json` every month and publishes them
+in a `maps-YYYY-MM` release, plus the index that the plugin reads from GitHub Pages. To build one
+on a Mac or Linux machine, with JDK 17 and an OsmAndMapCreator build:
+
+    python3 -m venv .venv && .venv/bin/pip install -r tools/curvature/requirements.txt
+    MC_HOME=/path/to/OsmAndMapCreator scripts/build_region.sh andorra_europe build/andorra
+
+`scripts/publish_local.sh` does the same and publishes the result. Portugal is too big for one run:
+it is cut in two along district borders and merged ("split" in `maps/regions.json`), with the same
+command. Build times and memory are in `docs/measurements.md`.
+
+Tests:
+
+    .venv/bin/python -m pytest scripts/tests
+    (cd tools/curvature && ../../.venv/bin/python -m pytest)
 
 ## Layout
 
@@ -63,9 +128,12 @@ version. The plugin version is derived from the tag.
 | `routing/` | OsmAnd routing config (`routing.xml` format) |
 | `rendering/` | OsmAnd rendering style |
 | `plugin/` | Plugin metadata and profile definitions used to build the `.osf` |
-| `scripts/` | Build scripts (plugin bundle; later curvature preprocessing and maps) |
+| `maps/` | Regions with a curvature map |
+| `scripts/` | Build and publish scripts for the plugin bundle and the maps |
+| `tools/curvature/` | Tags the roads of an OSM extract with their curvature |
 | `tools/` | Development tools: profile checker and route comparison (Java, OsmAnd router) |
-| `.github/workflows/` | Release workflow |
+| `docs/` | Design and build measurements |
+| `.github/workflows/` | Plugin release and monthly maps |
 
 ## License
 

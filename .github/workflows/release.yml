@@ -1,10 +1,12 @@
 name: Release plugin bundle
 
 # Build the OsmAnd plugin bundle and attach it to a GitHub release when a version tag
-# (vMAJOR.MINOR.PATCH) is pushed. Each release carries the same bundle twice:
+# (vMAJOR.MINOR.PATCH) is pushed. Each release carries the same bundle twice, and the routing file:
 # - osmand-moto-<tag>.osf, so users can tell which version they downloaded;
 # - osmand-moto.osf, a fixed name, so the latest bundle is always at
 #   https://github.com/<owner>/<repo>/releases/latest/download/osmand-moto.osf
+# - moto_curvy_offroad.xml, already inside the bundle: OsmAnd iOS once lost it while updating the
+#   plugin, and importing this file alone repairs that (see README.md).
 # OsmAnd ignores the file name (it only checks the .osf extension) and identifies the
 # plugin by its pluginId, so both files install and update the same plugin.
 
@@ -36,5 +38,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${GITHUB_REF_NAME}" "dist/osmand-moto-${GITHUB_REF_NAME}.osf" dist/osmand-moto.osf \
+            routing/moto_curvy_offroad.xml \
             --title "osmand-moto ${GITHUB_REF_NAME}" \
             --generate-notes
