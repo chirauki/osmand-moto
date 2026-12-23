@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-23T09:16:12Z",
+  "generated": "2026-12-23T10:35:27Z",
   "items": [
     {
       "filename": "Spain_andalusia_europe_moto.obf.zip",
@@ -10,6 +10,13 @@
       "name": {
         "": "Andalusia",
         "es": "Andalucía"
+      },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "305 MB"
       },
       "type": "map"
     },
@@ -23,6 +30,13 @@
         "": "Aragon",
         "es": "Aragón"
       },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "156 MB"
+      },
       "type": "map"
     },
     {
@@ -34,6 +48,13 @@
       "name": {
         "": "Asturias",
         "es": "Asturias"
+      },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "60 MB"
       },
       "type": "map"
     },
@@ -47,6 +68,13 @@
         "": "Baleares",
         "es": "Baleares"
       },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "61 MB"
+      },
       "type": "map"
     },
     {
@@ -58,6 +86,13 @@
       "name": {
         "": "Basque Country",
         "es": "País Vasco"
+      },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "105 MB"
       },
       "type": "map"
     },
@@ -71,6 +106,13 @@
         "": "Canarias",
         "es": "Canarias"
       },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "84 MB"
+      },
       "type": "map"
     },
     {
@@ -82,6 +124,13 @@
       "name": {
         "": "Cantabria",
         "es": "Cantabria"
+      },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "45 MB"
       },
       "type": "map"
     },
@@ -95,6 +144,13 @@
         "": "Castilla-La Mancha",
         "es": "Castilla-La Mancha"
       },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "166 MB"
+      },
       "type": "map"
     },
     {
@@ -106,6 +162,13 @@
       "name": {
         "": "Castilla y León",
         "es": "Castilla y León"
+      },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "297 MB"
       },
       "type": "map"
     },
@@ -119,6 +182,13 @@
         "": "Catalunya",
         "es": "Cataluña"
       },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "385 MB"
+      },
       "type": "map"
     },
     {
@@ -130,6 +200,13 @@
       "name": {
         "": "Ceuta",
         "es": "Ceuta"
+      },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "1 MB"
       },
       "type": "map"
     },
@@ -143,6 +220,13 @@
         "": "Extremadura",
         "es": "Extremadura"
       },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "68 MB"
+      },
       "type": "map"
     },
     {
@@ -154,6 +238,13 @@
       "name": {
         "": "Galicia",
         "es": "Galicia"
+      },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "189 MB"
       },
       "type": "map"
     },
@@ -167,6 +258,13 @@
         "": "Madrid",
         "es": "Madrid"
       },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "122 MB"
+      },
       "type": "map"
     },
     {
@@ -178,6 +276,13 @@
       "name": {
         "": "Melilla",
         "es": "Melilla"
+      },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "1 MB"
       },
       "type": "map"
     },
@@ -191,6 +296,13 @@
         "": "Murcia",
         "es": "Murcia"
       },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "56 MB"
+      },
       "type": "map"
     },
     {
@@ -202,6 +314,13 @@
       "name": {
         "": "Navarra",
         "es": "Navarra"
+      },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "70 MB"
       },
       "type": "map"
     },
@@ -215,6 +334,13 @@
         "": "La Rioja",
         "es": "La Rioja"
       },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "22 MB"
+      },
       "type": "map"
     },
     {
@@ -226,6 +352,13 @@
       "name": {
         "": "Valencia",
         "es": "Comunidad Valenciana"
+      },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "206 MB"
       },
       "type": "map"
     },
@@ -239,6 +372,13 @@
         "": "Pyrenees-Atlantiques",
         "es": "Pirineos Atlánticos"
       },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "85 MB"
+      },
       "type": "map"
     },
     {
@@ -250,6 +390,13 @@
       "name": {
         "": "Hautes-Pyrenees",
         "es": "Altos Pirineos"
+      },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "50 MB"
       },
       "type": "map"
     },
@@ -263,6 +410,13 @@
         "": "Haute-Garonne",
         "es": "Alta Garona"
       },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "104 MB"
+      },
       "type": "map"
     },
     {
@@ -274,6 +428,13 @@
       "name": {
         "": "Ariege",
         "es": "Ariège"
+      },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "32 MB"
       },
       "type": "map"
     },
@@ -287,6 +448,13 @@
         "": "Pyrenees-Orientales",
         "es": "Pirineos Orientales"
       },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "53 MB"
+      },
       "type": "map"
     },
     {
@@ -298,6 +466,13 @@
       "name": {
         "": "Portugal",
         "es": "Portugal"
+      },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "648 MB"
       },
       "type": "map"
     },
@@ -311,6 +486,13 @@
         "": "Andorra",
         "es": "Andorra"
       },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "5 MB"
+      },
       "type": "map"
     },
     {
@@ -322,6 +504,13 @@
       "name": {
         "": "Sardegna",
         "es": "Cerdeña"
+      },
+      "firstsubname": {
+        "": "Published 2026-12-23",
+        "es": "Publicado 23/12/2026"
+      },
+      "secondsubname": {
+        "": "125 MB"
       },
       "type": "map"
     }
