@@ -5,9 +5,10 @@ usage: validate_obf.py <obf> <region-id> [--mc-home DIR] [--work DIR] [--write-c
 
 Checks:
   1. the routing section has roads tagged osmand_curvature 1, 2, 3 and 4 (inspector.sh -vrouting),
-  2. the file size is within +-25 % of the official map's contentSize
+  2. at least 90 % of the roads, bridges and tunnels aside, have heights (osmand_ele_start),
+  3. the file size is within +-25 % of the official map's contentSize
      (https://download.osmand.net/get_indexes?gzip=true),
-  3. a smoke route with profile moto_curvy succeeds (tools/route-compare/RouteCompare.java).
+  4. a smoke route with profile moto_curvy succeeds (tools/route-compare/RouteCompare.java).
 
 Per-region exceptions live in maps/regions.json, never as global relaxations:
   "smoke_min_km": minimum distance of the smoke points (Ceuta and Melilla are too small for 20 km;
@@ -28,6 +29,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_URL = "https://download.osmand.net/get_indexes?gzip=true"
 TOLERANCE = 0.25
+MIN_WITH_HEIGHTS = 0.9  # Catalunya has 99 %; cells without a tile (sea) have none
 PROFILE = "moto_curvy"
 
 ROAD_RE = re.compile(r"^Road (\d+) ")
@@ -41,18 +43,23 @@ def official_name(region_id):
 
 
 def count_tags(lines):
-    """Count roads per curvature class in `inspector -vrouting` output (one road per line)."""
+    """From `inspector -vrouting` output (one road per line): roads per curvature class, and
+    (roads with heights, roads that should have them). MapCreator gives none to bridges and tunnels."""
     seen = set()
     counts = {str(c): 0 for c in range(1, 5)}
+    heights = {}
     for line in lines:
         m = ROAD_RE.match(line)
         if not m:
             continue
-        t = TAG_RE.search(QUOTED_RE.sub('""', line))
+        line = QUOTED_RE.sub('""', line)
+        if " highway='" in line and " bridge='" not in line and " tunnel='" not in line:
+            heights[m.group(1)] = " osmand_ele_start='" in line
+        t = TAG_RE.search(line)
         if t and m.group(1) not in seen:
             seen.add(m.group(1))
             counts[t.group(1)] += 1
-    return counts
+    return counts, (sum(heights.values()), len(heights))
 
 
 def official_content_size(catalog_xml, region_id):
@@ -71,10 +78,10 @@ def inspect_counts(mc_home, obf, cwd):
     cmd = ["bash", str(Path(mc_home) / "inspector.sh"), "-vrouting", "-vroutingdetail", str(obf)]
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                          text=True, encoding="utf-8", errors="replace", cwd=cwd)  # MapCreator drops regions.ocbf in cwd
-    counts = count_tags(p.stdout)  # streamed: the output is huge
+    result = count_tags(p.stdout)  # streamed: the output is huge
     if p.wait() != 0:
         raise RuntimeError("inspector.sh failed")
-    return counts
+    return result
 
 
 def fetch_catalog():
@@ -127,8 +134,11 @@ def main(argv=None):
     work.mkdir(parents=True, exist_ok=True)
     work = work.resolve()
     obf = a.obf.resolve()
-    counts = inspect_counts(a.mc_home, obf, work)
+    counts, (with_heights, roads) = inspect_counts(a.mc_home, obf, work)
     print(f"osmand_curvature roads per class: {counts}")
+    print(f"roads with heights: {with_heights} of {roads}")
+    if with_heights < MIN_WITH_HEIGHTS * roads:
+        problems.append(f"only {with_heights} of {roads} roads have heights")
     if a.write_counts:
         a.write_counts.write_text(json.dumps(counts) + "\n")
     missing = [c for c, n in counts.items() if n == 0]

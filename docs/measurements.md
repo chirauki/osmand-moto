@@ -110,6 +110,37 @@ In CI (run 51101207475, 2026-12-22) the whole workflow took 53 min and the map p
 | south | 48 | 2322 | 10958 |
 | merge and validate | 2 | 42 | 3657 |
 
+## Elevation
+
+Measured on 2026-12-22/23 on the Mac, Catalunya at 8g, Copernicus GLO-30 heights (`scripts/elevation_tiles.py`).
+
+| | Without | With |
+|---|---:|---:|
+| Generate (s) | 2823 | 4487 |
+| Peak RSS (MB) | 8915 | 8976 |
+| OBF (MB) | 640 | 696 |
+| Zip (MB) | 349 | 385 |
+
+The Mac also ran other tests during part of the second build. Preparing the tiles takes about a minute more and
+40 MB of download per 1x1 degree cell. Not measured yet: CI, Andalucía and Portugal (more cells in memory, 26 MB
+each).
+
+Error against the `ele` of 578 mountain passes in OSM: Copernicus median 1.7 m, 90 % below 6 m; the
+`elevation-tiles-prod` skadi tiles 3.5 m and 10 m. Read through MapCreator's own class: 2.0 m and 6 m.
+
+Merging a map of Andorra and one of Ceuta kept the heights of all 13,667 roads that have them.
+
+OsmAnd's native router with the iPhone's memory limit (600 MB), "Usar datos de elevación" off and on:
+
+| Route | Profile | km | climb (m) | km above 15 % | time (s) |
+|---|---|---|---|---|---|
+| Santa Coloma de Queralt-Vilanova | Fácil | 65 / 68 | 1355 / 1020 | 2.5 / 0.4 | 5 / 12 |
+| 42.33,1.36-Berga | Fácil | 97 / 87 | 3260 / 1646 | 7.4 / 2.1 | 9 / 35 |
+| 42.33,1.36-Berga | Medio | 107 / 101 | 4330 / 3468 | 12.0 / 7.0 | 7 / 21 |
+| Vilanova-Berga | Fácil | 138 / 133 | 3696 / 2925 | 3.5 / 1.0 | 30 / 65 |
+
+The last one fills the memory with the option on, and may not finish on the iPhone.
+
 ## Validation
 
 27 of 27 maps passed validation: 26 were built in CI and Portugal on the Mac.

@@ -22,8 +22,20 @@ CATALOG = b"""<osmand_regions>
 
 
 def test_count_tags_counts_roads_once_and_ignores_noise():
-    c = v.count_tags(INSPECT)
+    c, _ = v.count_tags(INSPECT)
     assert c == {"1": 1, "2": 0, "3": 1, "4": 1}
+
+
+def test_count_roads_with_heights():
+    lines = [
+        "Road 1 osmid 10 highway='primary' osmand_ele_start='5'",
+        "Road 1 osmid 10 highway='primary' osmand_ele_start='5'",
+        "Road 2 osmid 11 highway='primary' name=\" osmand_ele_start='5' bridge='yes'\"",
+        "Road 3 osmid 12 bridge='yes' highway='primary'",
+        "Road 4 osmid 13 tunnel='yes' highway='primary'",
+        "Road 5 osmid 14 route='ferry'",
+    ]
+    assert v.count_tags(lines)[1] == (1, 2)
 
 
 def test_official_name_and_size():

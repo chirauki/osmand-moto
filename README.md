@@ -77,6 +77,12 @@ then calculates each stretch on its own.
 To save memory, the road profiles (Fast, Touring and Curvy) do not use tracks: if the destination is
 on one, the route ends at the nearest road. The two offroad profiles do use them.
 
+### Slopes in the offroad profiles
+
+The option "Usar datos de elevación" of Moto Offroad fácil and medio avoids steep roads and tracks. It
+needs a map with heights. The search visits up to twice as many roads or more, so long routes may
+not finish on an iPhone: turn it off for them, or add intermediate points.
+
 ## Curvature maps
 
 `moto_curvy` works with any OsmAnd map, but only these maps tell it which roads are twisty. They
@@ -102,8 +108,8 @@ month.
 
 Differences from the official maps:
 
-- No elevation data: OsmAnd shows no climb or descent for the route, and the slope options of the
-  offroad profiles have no effect.
+- Heights come from Copernicus GLO-30 (maps built from January 2027 on; earlier ones have none). It
+  measures the surface, trees and buildings included, so climbs and slopes tend to come out high.
 - No data for OsmAnd's fast (HH) routing. The Moto profiles do not use it, but other profiles may
   take longer to calculate long routes.
 - In Portugal, Madalena, Olival and Nogueira do Cravo appear with "(Europe)" after the name.
@@ -176,3 +182,10 @@ Tests:
 ## License
 
 Map data © OpenStreetMap contributors, available under the Open Database License (ODbL).
+
+Heights in the curvature maps: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
+© Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA;
+all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation
+do not incur any liability for any use of the Copernicus WorldDEM-30.
+([Licence](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf);
+these terms also apply if you redistribute the maps.)

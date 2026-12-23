@@ -62,7 +62,7 @@ while read -r MONTH NAME; do
   if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 </dev/null; then
     log "creating release $TAG"
     gh release create "$TAG" --repo "$REPO" --latest=false --title "Curvature maps $MONTH" \
-      --notes "OsmAnd maps with the osmand_curvature routing tag, built from the $MONTH extracts. Data © OpenStreetMap contributors (ODbL)." </dev/null
+      --notes "OsmAnd maps with the osmand_curvature routing tag, built from the $MONTH extracts. Data © OpenStreetMap contributors (ODbL). Heights: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30." </dev/null
   fi
   log "uploading $NAME to $TAG"
   # Metadata last: it is what marks a region as present in a release.

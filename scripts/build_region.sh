@@ -26,6 +26,7 @@
 #                    2.1 GB + 1 GB into the working directory on every run). A value that is
 #                    not http is used as a local path.
 #   SKIP_WIKI=1      do not use the wiki databases (reported as "skipped")
+#   DEM_CACHE        downloaded elevation tiles, about 40 MB per 1x1 degree cell (default <repo>/data/dem)
 #   FORCE_DOWNLOAD=1 re-download the extract even if it is already in <workdir>/src
 #
 # Works with GNU and BSD userland (Linux runners and macOS).
@@ -51,6 +52,7 @@ if [ -z "${PYTHON:-}" ]; then
   if [ -x "$ROOT/.venv/bin/python" ]; then PYTHON=$ROOT/.venv/bin/python; else PYTHON=python3; fi
 fi
 WIKI_CACHE=${WIKI_CACHE:-$ROOT/data/wiki}
+DEM_CACHE=${DEM_CACHE:-$ROOT/data/dem}
 WIKIDATA_MAPPING_URL=${WIKIDATA_MAPPING_URL:-https://builder.osmand.net/basemap/web-maps/wikidata_mapping.sqlitedb}
 WIKIRANKING_MAPPING_URL=${WIKIRANKING_MAPPING_URL:-https://builder.osmand.net/basemap/web-maps/wiki_ranking.sqlitedb}
 
@@ -163,13 +165,17 @@ generate() {
   local in=$gen/$NAME.osm.pbf
   mkdir -p "$gen"
   cp "$pbf" "$in"
+  log "preparing elevation tiles ($step)"
+  timed "elevation${step#generate}" "$PYTHON" "$ROOT/scripts/elevation_tiles.py" "$pbf" "$gen/srtm" --cache "$DEM_CACHE"
   log "generating OBF ($step, heap $JAVA_HEAP)"
   if ! ( cd "$gen" && JAVA_OPTS="-Xms64M -Xmx$JAVA_HEAP" timed "$step" \
-        bash "$MC_HOME/utilities.sh" generate-obf "$in" --rendering-types="$RT" ) >"$genlog" 2>&1; then
+        bash "$MC_HOME/utilities.sh" generate-obf "$in" --rendering-types="$RT" \
+        --srtm="$gen/srtm" --max-height-tiles-in-ram=100 ) >"$genlog" 2>&1; then
     tail -n 30 "$genlog" >&2
     echo "error: generate-obf failed (log: $genlog)" >&2
     exit 1
   fi
+  rm -rf "$gen/srtm"
   # MapCreator: first letter capitalised, extension stripped
   [ -f "$gen/$NAME.obf" ] || { echo "error: expected $gen/$NAME.obf, found: $(ls "$gen")" >&2; exit 1; }
 
@@ -221,7 +227,7 @@ generate_part() {
   generate "$PARTS_DIR/$part.pbf" "$GEN/$part" "$WORK/generate-obf-$part.log" "generate-$part"
   mkdir -p "$PARTS_DIR/$part"
   mv "$GEN/$part/$NAME.obf" "$PARTS_DIR/$part/"
-  metadata "$PARTS_DIR/$part/part.json" "$WIKI_STATUS" "$LAST_MODIFIED" download tag split "generate-$part"
+  metadata "$PARTS_DIR/$part/part.json" "$WIKI_STATUS" "$LAST_MODIFIED" download tag split "elevation-$part" "generate-$part"
   rm -rf "${GEN:?}/$part" "$PARTS_DIR/$part.pbf"
   log "part $part done"
 }
@@ -302,7 +308,7 @@ print("used" if wiki == ["not_triggered", "used"] else "+".join(wiki))' "$@")
 [ "$MODE" = merge ] || prepare
 if [ -z "$PARTS" ]; then
   generate "$TAGGED" "$GEN" "$WORK/generate-obf.log" generate
-  metadata "$META/build.json" "$WIKI_STATUS" "$LAST_MODIFIED" download tag generate
+  metadata "$META/build.json" "$WIKI_STATUS" "$LAST_MODIFIED" download tag elevation generate
 else
   if [ "$MODE" != merge ]; then
     log "cutting the extract"
