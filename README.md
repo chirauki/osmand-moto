@@ -103,12 +103,22 @@ To install one:
    no curvature data. Ours have names ending in `_moto`.
 3. If OsmAnd Live updates are on for those regions, turn them off.
 
+### Update the maps
+
 New maps are built when OsmAnd publishes its monthly extracts, normally in the first days of the
-month.
+month. OsmAnd does not tell you about them: it only checks for updates of its own maps. In plugin
+versions after v0.2.4, "Curvature maps" shows the publication date of each map: if it is later than
+the day you downloaded yours, there is a new one. If the list looks old, close OsmAnd completely and
+open it again.
 
-Differences from the official maps:
+- **iPhone**: the list has no button to update a map you already have. Delete it in Maps & Resources ›
+  Local, then download it again from "Curvature maps".
+- **Android**: open the three-dot menu of the map in "Curvature maps" and choose Download. There is no
+  need to delete the old one. (Taken from OsmAnd's source code, not tested on a phone.)
 
-- Heights come from Copernicus GLO-30 (maps built from January 2027 on; earlier ones have none). It
+### Differences from the official maps
+
+- Heights come from Copernicus GLO-30 (maps published since 2026-12-23; earlier ones have none). It
   measures the surface, trees and buildings included, so climbs and slopes tend to come out high.
 - No data for OsmAnd's fast (HH) routing. The Moto profiles do not use it, but other profiles may
   take longer to calculate long routes.

@@ -29,7 +29,8 @@ def test_plugin_item_has_regions_json(tmp_path):
         "format": "json",
         "items-path": "items",
         "mapping": {k: f"@{k}" for k in ("filename", "downloadurl", "timestamp",
-                                         "containerSize", "contentSize", "name", "type")},
+                                         "containerSize", "contentSize", "name",
+                                         "firstsubname", "secondsubname", "type")},
     }
 
 

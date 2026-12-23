@@ -29,6 +29,19 @@ def asset_name(region_id: str) -> str:
     return f"{region_id[0].upper()}{region_id[1:]}_moto"
 
 
+def subtitles(zip_asset: dict) -> dict:
+    """Second line of a map in OsmAnd's download list: publication date and download size.
+
+    OsmAnd never flags a plugin map as outdated, so the date is how users notice a new one. It is
+    the upload date and not the OSM data date, which stays the same when a map is rebuilt.
+    """
+    day = datetime.date.fromisoformat(zip_asset["created_at"][:10])
+    return {
+        "firstsubname": {"": f"Published {day:%Y-%m-%d}", "es": f"Publicado {day:%d/%m/%Y}"},
+        "secondsubname": {"": f"{zip_asset['size'] / 1e6:.0f} MB"},
+    }
+
+
 def map_releases(releases: list) -> list:
     """Non-draft maps-YYYY-MM releases, newest tag first."""
     ok = [r for r in releases if not r.get("draft") and TAG_RE.fullmatch(r.get("tag_name", ""))]
@@ -41,7 +54,8 @@ def build_index(regions: list, releases: list) -> dict:
     regions: entries of maps/regions.json (`id`, `name`).
     releases: GitHub release dicts as returned by the API, each extended by the caller with
       "metadata": {"<Name>_moto.json": <parsed metadata JSON>} for the release's json assets.
-      Only `tag_name`, `draft` and `assets[].name/browser_download_url/size/state` are used.
+      Only `tag_name`, `draft` and `assets[].name/browser_download_url/size/state/created_at` are
+      used.
       A zip counts only if its state is "uploaded" and its size equals the metadata containerSize.
       Order does not matter; drafts and tags not matching maps-YYYY-MM are ignored, and only
       the two newest remaining releases are considered.
@@ -74,6 +88,7 @@ def build_index(regions: list, releases: list) -> dict:
                     "containerSize": int(meta["containerSize"]),
                     "contentSize": int(meta["contentSize"]),
                     "name": region["name"],
+                    **subtitles(zip_asset),
                     "type": "map",
                 })
                 break

@@ -52,6 +52,7 @@ elif args[0] == "api":
     else:
         print(json.dumps([[{"tag_name": t, "draft": False, "assets": [
             {"name": a.name, "state": "uploaded", "size": a.stat().st_size,
+             "created_at": "2026-12-23T09:11:26Z",
              "browser_download_url": a.as_uri()} for a in (rels / t).iterdir()]} for t in tags]]))
 else:
     sys.exit("unexpected gh call: %r" % args)

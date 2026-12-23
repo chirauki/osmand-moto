@@ -122,8 +122,8 @@ Measured on 2026-12-22/23 on the Mac, Catalunya at 8g, Copernicus GLO-30 heights
 | Zip (MB) | 349 | 385 |
 
 The Mac also ran other tests during part of the second build. Preparing the tiles takes about a minute more and
-40 MB of download per 1x1 degree cell. Not measured yet: CI, Andalucía and Portugal (more cells in memory, 26 MB
-each).
+40 MB of download per 1x1 degree cell. In CI (run 51285630315, 2026-12-23) the 27 maps took
+54 min, Andalucía and Portugal included, with a peak RSS of at most 10,975 MB.
 
 Error against the `ele` of 578 mountain passes in OSM: Copernicus median 1.7 m, 90 % below 6 m; the
 `elevation-tiles-prod` skadi tiles 3.5 m and 10 m. Read through MapCreator's own class: 2.0 m and 6 m.

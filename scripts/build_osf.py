@@ -72,7 +72,8 @@ def check_rendering(path: Path, renderer: str) -> None:
         sys.exit(f"{path}: root element is {root.tag}, expected renderingStyle")
 
 
-MAP_ITEM_FIELDS = ["filename", "downloadurl", "timestamp", "containerSize", "contentSize", "name", "type"]
+MAP_ITEM_FIELDS = ["filename", "downloadurl", "timestamp", "containerSize", "contentSize", "name",
+                  "firstsubname", "secondsubname", "type"]
 
 
 def check_downloads(d: dict) -> None:

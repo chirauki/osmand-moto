@@ -12,13 +12,14 @@ REGIONS = [
 ]
 
 
-def release(tag, names, ts=1700000000, draft=False, zip_size=10, state="uploaded"):
+def release(tag, names, ts=1700000000, draft=False, zip_size=10, state="uploaded", size=10):
     return {
         "tag_name": tag,
         "draft": draft,
         "assets": [{"name": n, "browser_download_url": f"https://x/{tag}/{n}", "state": state,
+                    "created_at": "2026-12-23T09:11:26Z",
                     "size": zip_size if n.endswith(".zip") else 99} for n in names],
-        "metadata": {n: {"timestamp": ts, "containerSize": 10, "contentSize": 20}
+        "metadata": {n: {"timestamp": ts, "containerSize": size, "contentSize": 20}
                      for n in names if n.endswith(".json")},
     }
 
@@ -32,13 +33,20 @@ def test_index_item_fields():
     assert set(idx) == {"generated", "items"}
     item = idx["items"][0]
     assert set(item) == {"filename", "downloadurl", "timestamp", "containerSize",
-                         "contentSize", "name", "type"}
+                         "contentSize", "name", "firstsubname", "secondsubname", "type"}
     assert item["filename"] == "Andorra_europe_moto.obf.zip"
     assert item["downloadurl"] == "https://x/maps-2026-12/Andorra_europe_moto.obf.zip"
     assert item["name"] == {"": "Andorra", "es": "Andorra"}
     assert item["type"] == "map"
     assert isinstance(item["timestamp"], int)
     assert (item["containerSize"], item["contentSize"]) == (10, 20)
+
+
+def test_index_item_shows_publication_date_and_size():
+    rel = release("maps-2026-12", both("Andorra_europe"), zip_size=384_600_000, size=384_600_000)
+    item = make_index.build_index(REGIONS, [rel])["items"][0]
+    assert item["firstsubname"] == {"": "Published 2026-12-23", "es": "Publicado 23/12/2026"}
+    assert item["secondsubname"] == {"": "385 MB"}
 
 
 def test_index_falls_back_to_previous_release():
