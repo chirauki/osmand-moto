@@ -668,7 +668,10 @@
 		<attribute name="heuristicCoefficient" value="2.0"/>
 		<attribute name="penaltyForReverseDirection" value="120"/>
 
+		<!-- OsmAnd for iOS turns height_obstacles on in the route menu only together with a level of this group.
+		     The slope rules look at height_obstacles alone, so that the plain switch works too. -->
 		<parameter id="height_obstacles" name="Usar datos de elevación" description="Penaliza pendientes fuertes (subidas y bajadas)" type="boolean"/>
+		<parameter id="relief_smoothness_factor_plains" group="relief_smoothness_factor" name="Poco empinado" description="Evita pendientes fuertes" type="boolean"/>
 		<parameter id="avoid_ferries" name="Evitar ferris" description="No usar ferris" type="boolean"/>
 
 		<way attribute="access">
@@ -877,7 +880,10 @@
 		<attribute name="heuristicCoefficient" value="2.0"/>
 		<attribute name="penaltyForReverseDirection" value="90"/>
 
+		<!-- OsmAnd for iOS turns height_obstacles on in the route menu only together with a level of this group.
+		     The slope rules look at height_obstacles alone, so that the plain switch works too. -->
 		<parameter id="height_obstacles" name="Usar datos de elevación" description="Penaliza solo las pendientes muy fuertes" type="boolean"/>
+		<parameter id="relief_smoothness_factor_plains" group="relief_smoothness_factor" name="Poco empinado" description="Evita pendientes fuertes" type="boolean"/>
 		<parameter id="avoid_ferries" name="Evitar ferris" description="No usar ferris" type="boolean"/>
 
 		<way attribute="access">

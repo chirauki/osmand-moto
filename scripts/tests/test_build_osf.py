@@ -63,3 +63,16 @@ def test_only_offroad_profiles_use_tracks():
             for s in access.iter("select"))
     assert uses_tracks == {"moto_fast": False, "moto_touring": False, "moto_curvy": False,
                            "offroad_facil": True, "offroad_medio": True}
+
+
+def test_offroad_profiles_offer_a_relief_level():
+    """The route menu of OsmAnd iOS cannot turn on height_obstacles without a level to choose.
+
+    The level must be off by default: iOS would show it as chosen while the heights are not used.
+    """
+    root = ET.parse(ROOT / "routing" / "moto_curvy_offroad.xml").getroot()
+    for p in root.findall("routingProfile"):
+        params = {x.get("id"): x for x in p.findall("parameter")}
+        levels = [x for x in params.values() if x.get("group") == "relief_smoothness_factor"]
+        assert len(levels) == (1 if "height_obstacles" in params else 0), p.get("name")
+        assert all(x.get("default") in (None, "false") for x in levels)

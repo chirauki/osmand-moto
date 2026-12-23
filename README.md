@@ -79,9 +79,23 @@ on one, the route ends at the nearest road. The two offroad profiles do use them
 
 ### Slopes in the offroad profiles
 
-The option "Usar datos de elevación" of Moto Offroad fácil and medio avoids steep roads and tracks. It
-needs a map with heights. The search visits up to twice as many roads or more, so long routes may
-not finish on an iPhone: turn it off for them, or add intermediate points.
+The option "Use elevation data" ("Usar datos de elevación") of Moto Offroad fácil and medio avoids steep
+roads and tracks. It is off by default and needs a map with heights. To turn it on:
+
+- **iPhone**: in the route screen, open the settings ("Configuración"), then "Use elevation data", and
+  choose "Less hilly" ("Poco empinado"). "Any" ("Cualquiera") turns it off. In v0.2.5 and earlier that menu
+  only has "Any": use the switch in Settings › Moto Offroad fácil › Navigation › Route parameters instead,
+  and do not press Done in the menu, because that turns it off again.
+- **Android**: turn on "Use elevation data" in the route options. (Taken from OsmAnd's source code, not
+  tested on a phone.)
+
+The search visits up to twice as many roads or more, so long routes may not finish on an iPhone. On an
+iPhone 13 Pro Max, Santa Coloma de Queralt → Vilanova i la Geltrú (70 km) works, but Vilanova → Berga with
+Moto Offroad fácil fails with "The route is too long to calculate on this device". Add an intermediate
+point about halfway, such as Igualada, or turn the option off.
+
+Next to tunnels the heights are those of the hillside above, so a road with tunnels can look much steeper
+than it is, and this option may avoid it.
 
 ## Curvature maps
 
